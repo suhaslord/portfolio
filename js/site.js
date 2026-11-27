@@ -23,8 +23,16 @@
   configureScroll();
   if(gsap){gsap.ticker.add(t=>lenis?.raf(t*1000));gsap.ticker.lagSmoothing(0);}
   function moveScroll(target=0,immediate=true){
-    if(lenis)lenis.scrollTo(target,{immediate,force:true,offset:0,duration:1});
-    else if(typeof target==='number')window.scrollTo({top:target,behavior:immediate?'instant':'smooth'});
+    if(lenis){
+      let position=target;
+      if(typeof target!=='number'){
+        // Native focus scrolling can move the viewport before Lenis reads the new position.
+        const margin=parseFloat(getComputedStyle(target).scrollMarginTop)||0;
+        const padding=parseFloat(getComputedStyle(root).scrollPaddingTop)||0;
+        position=window.scrollY+target.getBoundingClientRect().top-margin-padding;
+      }
+      lenis.scrollTo(position,{immediate,force:true,offset:0,duration:1});
+    }else if(typeof target==='number')window.scrollTo({top:target,behavior:immediate?'instant':'smooth'});
     else target.scrollIntoView({behavior:immediate?'instant':'smooth'});
   }
 
