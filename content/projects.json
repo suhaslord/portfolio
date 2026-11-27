@@ -6,7 +6,7 @@
       "short": "AIEA Lab",
       "type": "AI research",
       "role": "Episodic memory research with Professor Leilani H. Gilpin",
-      "intro": "Training and evaluating models that answer questions about images.",
+      "intro": "Training and evaluating visual question-answering models on images and video.",
       "image": "assets/results/clevr-training.png",
       "alt": "FiLM model-selection accuracy across 80 training epochs on CLEVR",
       "caption": "Saved FiLM training history. The right panel shows epochs 20–80.",
@@ -23,6 +23,13 @@
             "On the full validation set of 149,991 questions, the provided FiLM checkpoint scored 96.8431%. My selected trained checkpoint scored 96.9552%. The pretrained NS-VQA model scored 99.8133%.",
             "The full validation set includes questions used for checkpoint selection. These results are a comparison within this task, not evidence that I created a new state-of-the-art model."
           ]
+        },
+        {
+          "title": "CLEVRER video baselines",
+          "paragraphs": [
+            "I adapted FiLM to answer descriptive questions about videos. The video baseline scored 58.05% and an object-aware variant reached 59.99% on the same 54,990 validation questions across 5,000 videos. I reloaded the baseline checkpoint and reproduced its predictions. The baseline PR was closed without merging.",
+            "I also reproduced a separate WAG visual question-answering training pipeline locally. I verified the saved epoch 104 checkpoint contains the model and the state needed to resume training."
+          ]
         }
       ],
       "facts": [
@@ -37,13 +44,25 @@
         [
           "Evaluation",
           "149,991 questions"
+        ],
+        [
+          "CLEVRER descriptive split",
+          "54,990 validation questions"
         ]
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "AIEA Lab profile contribution (merged)",
+          "url": "https://github.com/aiea-lab/aiea-lab.github.io/pull/347"
+        }
+      ],
       "image_width": 2070,
       "image_height": 774,
       "headline": "Visual question answering.",
-      "outcome": "80 epochs · 70,000 training images"
+      "outcome": "80 epochs · 70,000 training images",
+      "thumbnail": "assets/thumbs/clevr-training.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 383
     },
     {
       "slug": "lunar-navigation",
@@ -52,9 +71,9 @@
       "type": "Navigation research",
       "role": "Research with Professor Pablo Machuca and Jeremiah Symington",
       "intro": "Studying what happens to lunar navigation estimates when measurements are farther apart.",
-      "image": "assets/results/lunar-orbits.png",
-      "alt": "Three circular lunar orbit test cases at 10,000, 20,000 and 30,000 kilometers from the Moon's center",
-      "caption": "The three higher-orbit cases from the saved simulation study. Distances are from the Moon's center.",
+      "image": "assets/results/lunar-filter.webp",
+      "alt": "Synthetic lunar crater filter position and attitude error at five camera update intervals",
+      "caption": "Synthetic crater-filter pilot. The curves show root-mean-square error across matched trial time points.",
       "sections": [
         {
           "title": "My work",
@@ -63,10 +82,23 @@
           ]
         },
         {
+          "title": "Six-beacon navigation",
+          "paragraphs": [
+            "I used Python and MATLAB to model how noisy line-of-sight measurements from six beacons affect position estimates. I evaluated the sensitivity matrix and ran 1,000 Monte Carlo trials per orbital position to compare predicted and simulated errors."
+          ]
+        },
+        {
           "title": "The study",
           "paragraphs": [
             "The higher-orbit study tested 10,000, 20,000 and 30,000 km from the Moon's center. Second-order prediction had lower RMS angular error in all 33 tested orbit-and-gap combinations.",
             "That result applies to these circular, two-body simulations. Camera pointing, lighting and the full navigation filter are outside this test."
+          ]
+        },
+        {
+          "title": "Crater-based filter pilot",
+          "paragraphs": [
+            "I compared an extended Kalman filter (EKF), a predictive filter and weighted least squares using synthetic crater observations. Across 12 simulated trials, the EKF’s position RMSE was 1.22 km with camera updates every 30 seconds and 5.60 km with updates every 30 minutes.",
+            "The EKF used an orbit model and known nominal camera pointing. The result describes this simulated setup. The filter comparison and camera cadence still need validation under broader conditions."
           ]
         }
       ],
@@ -82,6 +114,10 @@
         [
           "Scope",
           "Simulation"
+        ],
+        [
+          "Synthetic EKF position RMSE",
+          "1.22 km at 30 s · 5.60 km at 30 min"
         ]
       ],
       "extra_image": "assets/results/lunar-errors.png",
@@ -92,7 +128,10 @@
       "headline": "Lunar optical navigation.",
       "outcome": "3 orbit radii · 33 simulated combinations",
       "extra_width": 2160,
-      "extra_height": 672
+      "extra_height": 672,
+      "thumbnail": "assets/thumbs/lunar-filter.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 341
     },
     {
       "slug": "avl",
@@ -106,6 +145,14 @@
           "title": "My work",
           "paragraphs": [
             "I'm helping the Autonomous Vehicle Lab develop and check the Gazebo digital twin of its MARVIN tracked rover. My current work supports the comparison between recorded physical tests and the simulation."
+          ]
+        },
+        {
+          "title": "Rover and field data",
+          "paragraphs": [
+            "I fixed ROS 2 coordinate frame names to match the MARVIN interface and drafted a follow-up for the Gazebo Fortress command and raw-odometry loop.",
+            "I brought up the rover locally with ROS 2 Humble and Gazebo Fortress and checked that velocity commands produced wheel odometry. The physical test comparison is still in progress.",
+            "I also analyzed synchronization and frame statistics for RGB-D field recordings from a grape-harvester project and contributed to the team presentation."
           ]
         },
         {
@@ -133,6 +180,10 @@
         {
           "label": "Merged frame correction",
           "url": "https://github.com/Ryan-Simpson/AVL_Autonomy_Sim/pull/3"
+        },
+        {
+          "label": "Gazebo Fortress odometry loop (draft)",
+          "url": "https://github.com/Ryan-Simpson/AVL_Autonomy_Sim/pull/4"
         }
       ],
       "image": "assets/avl/marvin-lab.webp",
@@ -143,7 +194,10 @@
       "image_width": 1200,
       "image_height": 1139,
       "headline": "The MARVIN rover’s digital twin.",
-      "outcome": "ROS 2 · Gazebo"
+      "outcome": "ROS 2 · Gazebo",
+      "thumbnail": "assets/thumbs/marvin-lab.webp",
+      "thumbnail_width": 801,
+      "thumbnail_height": 760
     },
     {
       "slug": "seagulls",
@@ -151,7 +205,7 @@
       "short": "OpenStage",
       "type": "Product engineering & QA",
       "role": "AI engineering and app testing",
-      "intro": "Working on OpenStage and testing the app as the team prepares for launch.",
+      "intro": "Building AI features and testing OpenStage’s workout, account, and assistant flows.",
       "image": "assets/seagulls/seagulls-mark.png",
       "alt": "Seagulls OpenStage team logo",
       "logo": true,
@@ -161,6 +215,12 @@
           "title": "My work",
           "paragraphs": [
             "I started by working on AI features. I'm now testing the app, checking user flows and finding bugs before launch."
+          ]
+        },
+        {
+          "title": "Engineering and QA",
+          "paragraphs": [
+            "I contributed exercise discovery and assistant messaging, and worked on model routing, fallback behavior, and app-state checks. I also documented regressions in onboarding and workout tracking and checked fixes against the original user flows."
           ]
         }
       ],
@@ -174,16 +234,14 @@
           "Launch testing"
         ]
       ],
-      "links": [
-        {
-          "label": "Project repository",
-          "url": "https://github.com/aiospathfinder/Seagulls_openstage"
-        }
-      ],
+      "links": [],
       "image_width": 768,
       "image_height": 768,
       "headline": "AI features and launch testing.",
-      "outcome": "OpenStage"
+      "outcome": "OpenStage",
+      "thumbnail": "assets/thumbs/seagulls-mark.webp",
+      "thumbnail_width": 760,
+      "thumbnail_height": 760
     },
     {
       "slug": "voyager",
@@ -191,10 +249,10 @@
       "short": "Open source",
       "type": "Spacecraft simulation",
       "role": "Open-source contributor",
-      "intro": "Measuring trajectory error and checking a heliocentric gravity correction against NASA SPICE.",
+      "intro": "Comparing gravity models on both Voyager Jupiter flybys using Elodin and NASA SPICE reference trajectories.",
       "image": "assets/results/voyager-error.png",
       "alt": "Voyager 1 position error against SPICE over 144 hourly steps for two simulation chapters",
-      "caption": "Plotted from the saved hourly error CSVs for the two completed simulation runs.",
+      "caption": "Earlier Voyager 1 heliocentric comparison. The newer Jupiter flyby results are below.",
       "sections": [
         {
           "title": "My contributions",
@@ -203,7 +261,15 @@
           ]
         },
         {
-          "title": "The comparison",
+          "title": "Jupiter flybys",
+          "paragraphs": [
+            "In draft PR #992, I ran Elodin’s RK4 integrator from three and eight days before each flyby. I compared point-mass Jupiter with the four Galilean moons and Jupiter’s J2 term, which accounts for its oblateness.",
+            "With the moons and J2, closest-approach position error fell from 387–400 km to 1.4–3.7 km for Voyager 1 and from 1,050–1,074 km to 3.2–7.4 km for Voyager 2. The improvement held at 15- and 30-second time steps.",
+            "Voyager 2 still drifted about 5,300 km by three days after closest approach. Saturn and Neptune validation in Elodin is pending."
+          ]
+        },
+        {
+          "title": "Earlier heliocentric comparison",
           "paragraphs": [
             "Both saved runs completed 144 hourly steps. In this case, final position error against SPICE fell from 28.179 km in Chapter 1 to 0.840 km in Chapter 2.",
             "The comparison uses the physical completed-step times; the database timestamps were one hour early. These are results for one simulation case, not a claim of navigation-grade accuracy."
@@ -212,19 +278,31 @@
       ],
       "facts": [
         [
-          "Runs",
-          "144 steps each"
+          "Voyager 1 closest-approach error",
+          "1.4–3.7 km"
         ],
         [
-          "Chapter 1 final error",
-          "28.179 km"
+          "Voyager 2 closest-approach error",
+          "3.2–7.4 km"
         ],
         [
-          "Chapter 2 final error",
-          "0.840 km"
+          "Benchmark status",
+          "Draft PR #992"
         ]
       ],
       "links": [
+        {
+          "label": "Jupiter flyby validation (draft)",
+          "url": "https://github.com/elodin-sys/elodin/pull/992"
+        },
+        {
+          "label": "Voyager Chapter 1 (merged)",
+          "url": "https://github.com/elodin-sys/elodin/pull/899"
+        },
+        {
+          "label": "Voyager Chapter 2 (merged)",
+          "url": "https://github.com/elodin-sys/elodin/pull/916"
+        },
         {
           "label": "Telemetry contribution",
           "url": "https://github.com/elodin-sys/elodin/pull/769"
@@ -232,12 +310,439 @@
         {
           "label": "Dynamics contribution",
           "url": "https://github.com/elodin-sys/elodin/pull/789"
+        },
+        {
+          "label": "DE440 gravity parameters (merged)",
+          "url": "https://github.com/elodin-sys/elodin/pull/862"
+        },
+        {
+          "label": "Telemetry tests and model limits (merged)",
+          "url": "https://github.com/elodin-sys/elodin/pull/867"
         }
       ],
       "image_width": 1800,
       "image_height": 1050,
       "headline": "Checking spacecraft dynamics against SPICE.",
-      "outcome": "144 hourly steps per run"
+      "outcome": "144 hourly steps per run",
+      "thumbnail": "assets/thumbs/voyager-error.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 597
+    },
+    {
+      "slug": "horizon",
+      "name": "Horizon",
+      "type": "Lunar mission simulator",
+      "role": "Bay Valley Hacks teammate",
+      "intro": "An interactive Moon exploration and mission-planning demo built with Adhvikh Kamalesh for Bay Valley Hacks.",
+      "facts": [
+        [
+          "Team",
+          "Lunar Explorers"
+        ],
+        [
+          "Project",
+          "Hackathon demo"
+        ],
+        [
+          "Scope",
+          "Illustrative simulation"
+        ]
+      ],
+      "sections": [
+        {
+          "title": "Mission Studio",
+          "paragraphs": [
+            "Choose an Earth launch site, rocket and lunar landing site, then explore the Moon in 3D and compare surface and lighting conditions."
+          ]
+        },
+        {
+          "title": "Flight simulation",
+          "paragraphs": [
+            "Step through mission phases in a browser. Horizon adapts the earlier collaborative CLPS Lunar Browser project, with the original contributors and data sources credited in the repository."
+          ]
+        },
+        {
+          "title": "Earlier lunar browser contributions",
+          "paragraphs": [
+            "I contributed time-based lighting, low-sun visibility, measured terrain around the Athena and Odysseus landing sites, and reference launcher models through merged NASA Space Apps pull requests."
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "Open Horizon",
+          "url": "https://lunar-elevated.vercel.app"
+        },
+        {
+          "label": "Horizon source and credits",
+          "url": "https://github.com/suhaslord/bay-valleyhacks"
+        },
+        {
+          "label": "Measured landing-site terrain (merged)",
+          "url": "https://github.com/rishi-798/NASA_SPACE_APPS/pull/23"
+        },
+        {
+          "label": "Launcher models (merged)",
+          "url": "https://github.com/rishi-798/NASA_SPACE_APPS/pull/24"
+        },
+        {
+          "label": "Time-based lunar lighting (merged)",
+          "url": "https://github.com/rishi-798/NASA_SPACE_APPS/pull/18"
+        },
+        {
+          "label": "Low-sun visibility (merged)",
+          "url": "https://github.com/rishi-798/NASA_SPACE_APPS/pull/21"
+        }
+      ],
+      "group": "engineering",
+      "image": "assets/results/horizon.webp",
+      "image_width": 1440,
+      "image_height": 900,
+      "alt": "Horizon homepage with a rendered Moon and links to Mission Studio and Flight Simulation",
+      "caption": "The live Horizon demo. Lunar imagery, terrain sources and original contributors are credited in the project repository.",
+      "thumbnail": "assets/thumbs/horizon.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 640
+    },
+    {
+      "slug": "tennisrank",
+      "name": "TennisRank",
+      "type": "Product engineering",
+      "role": "Independent developer",
+      "intro": "A school tennis ranking board with spreadsheet imports and a coach-verified challenge ladder.",
+      "group": "engineering",
+      "sections": [
+        {
+          "title": "Rankings and challenges",
+          "paragraphs": [
+            "I built rankings for singles, doubles and mixed play. Invited singles players can accept a challenge and submit a score. Coach approval updates ladder positions and preserves rank history."
+          ]
+        },
+        {
+          "title": "Recent import fixes",
+          "paragraphs": [
+            "I improved how imports handle abbreviated roster names, skip empty or reference-only tabs, and display winner names and rankings."
+          ]
+        }
+      ],
+      "facts": [
+        [
+          "Rankings",
+          "Singles, doubles and mixed"
+        ],
+        [
+          "Challenge ladder",
+          "Invited players"
+        ],
+        [
+          "Results",
+          "Coach approval"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Project repository",
+          "url": "https://github.com/suhaslord/tennisrank-ai"
+        },
+        {
+          "label": "Public demo gallery",
+          "url": "https://devpost.com/software/tennisrank"
+        },
+        {
+          "label": "Roster tab handling (merged)",
+          "url": "https://github.com/suhaslord/tennisrank-ai/pull/16"
+        },
+        {
+          "label": "Empty and reference tabs (merged)",
+          "url": "https://github.com/suhaslord/tennisrank-ai/pull/17"
+        }
+      ],
+      "image": "assets/results/tennisrank.webp",
+      "image_width": 1440,
+      "image_height": 1000,
+      "alt": "TennisRank’s team ranking board and challenge inbox displaying clearly labeled synthetic demo data",
+      "caption": "TennisRank’s public demo uses synthetic data. The live team workspace requires an invitation.",
+      "thumbnail": "assets/thumbs/tennisrank.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 711
+    },
+    {
+      "slug": "careroute",
+      "name": "CareRoute",
+      "type": "Hackathon prototype",
+      "role": "Project teammate",
+      "intro": "A browser prototype that helps people find care resources and prepare questions for a visit.",
+      "group": "engineering",
+      "sections": [
+        {
+          "title": "The prototype",
+          "paragraphs": [
+            "We built three paths for finding urgent-help resources, locating affordable care, and preparing for an appointment. The interface links to official services and keeps entered text within the browser session."
+          ]
+        }
+      ],
+      "facts": [
+        [
+          "Event",
+          "DSH Hacks V2"
+        ],
+        [
+          "Scope",
+          "Care navigation"
+        ],
+        [
+          "Access",
+          "No account required"
+        ]
+      ],
+      "links": [
+        {
+          "label": "Hackathon submission",
+          "url": "https://devpost.com/software/careroute-yojhp6"
+        }
+      ]
+    },
+    {
+      "slug": "robotics-tooling",
+      "name": "Robotics & flight tooling",
+      "type": "Open-source engineering",
+      "role": "Open-source contributor",
+      "intro": "Fixing how robot and aircraft simulators launch, validate inputs, and report errors.",
+      "facts": [
+        [
+          "OpenAMRobot",
+          "Merged"
+        ],
+        [
+          "PX4",
+          "Open PR"
+        ],
+        [
+          "Project AirSim",
+          "Local prototype"
+        ]
+      ],
+      "sections": [
+        {
+          "title": "OpenAMRobot",
+          "paragraphs": [
+            "I fixed lowercase use_composition handling in the Nav2 navigation and localization launch files and added regression coverage. PR #136 merged."
+          ]
+        },
+        {
+          "title": "PX4",
+          "paragraphs": [
+            "I proposed checking prerequisites before launching multiple software-in-the-loop instances. PR #28232 is open."
+          ]
+        },
+        {
+          "title": "Project AirSim",
+          "paragraphs": [
+            "I built a prototype for Unreal Engine 5.7’s VS Code workspace format change. Seventeen local tests passed for workspace generation and migration handling. Validation in a running UE 5.7 installation is pending."
+          ]
+        },
+        {
+          "title": "Basilisk",
+          "paragraphs": [
+            "I added an example with independently moving camera platforms and smoke tests that compare simulation outputs against analytic accuracy checks. Both contributions merged."
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "OpenAMRobot #136 (merged)",
+          "url": "https://github.com/openAMRobot/openamr-platform-sw/pull/136"
+        },
+        {
+          "label": "PX4 #28232 (open)",
+          "url": "https://github.com/PX4/PX4-Autopilot/pull/28232"
+        },
+        {
+          "label": "Project AirSim issue #169",
+          "url": "https://github.com/iamaisim/ProjectAirSim/issues/169"
+        },
+        {
+          "label": "Basilisk camera example (merged)",
+          "url": "https://github.com/AVSLab/basilisk/pull/1604"
+        },
+        {
+          "label": "Basilisk accuracy tests (merged)",
+          "url": "https://github.com/AVSLab/basilisk/pull/1603"
+        }
+      ],
+      "group": "engineering"
+    },
+    {
+      "slug": "engineering-benchmarks",
+      "name": "Controls & computing benchmarks",
+      "type": "Engineering experiments",
+      "role": "Independent engineering projects",
+      "intro": "Measuring how controllers recover from a sudden load and how allocation policies perform under traffic.",
+      "facts": [
+        [
+          "Motor step-load sweep",
+          "6 simulated cases"
+        ],
+        [
+          "Network slicing",
+          "20 evaluation seeds"
+        ],
+        [
+          "Validation",
+          "Local experiments"
+        ]
+      ],
+      "sections": [
+        {
+          "title": "Motor controls",
+          "paragraphs": [
+            "I modeled a motor speed controller and compared PI and PID loops through load changes at three inertias. In the lowest-inertia case, PID cut the speed dip from 34.1 to 21.2 RPM. At the other two inertias, PID reduced the dip but took longer to settle."
+          ]
+        },
+        {
+          "title": "PLC tank control",
+          "paragraphs": [
+            "I wrote a Structured Text reference for a simulated tank, including level-sensor scaling, hysteresis and fault latches. The saved regression run passed nine tests. The reference was tested in simulation only."
+          ]
+        },
+        {
+          "title": "Network slicing",
+          "paragraphs": [
+            "I built a simulator to compare a greedy allocator with Double DQN across 20 evaluation seeds. Under high simulated traffic, the greedy policy earned about 6% more revenue and had lower latency in the benchmark."
+          ]
+        }
+      ],
+      "links": [],
+      "group": "engineering"
+    },
+    {
+      "slug": "peer-programming",
+      "name": "Peer Programming",
+      "type": "Python teaching",
+      "role": "Volunteer Python instructor",
+      "intro": "Building a Python course for beginners with live examples, practice, and small projects.",
+      "facts": [
+        [
+          "Audience",
+          "Beginning programmers"
+        ],
+        [
+          "Language",
+          "Python"
+        ],
+        [
+          "Role",
+          "Instructor"
+        ]
+      ],
+      "sections": [
+        {
+          "title": "What I teach",
+          "paragraphs": [
+            "Lessons start with simple programs, types and input, and build toward conditionals, loops, functions, data structures, classes, testing and a capstone."
+          ]
+        },
+        {
+          "title": "How I build lessons",
+          "paragraphs": [
+            "Each lesson pairs a short explanation and runnable example with an exercise, an answer key and a quick check. I also prepare slides and pacing notes for live sessions."
+          ]
+        }
+      ],
+      "links": [],
+      "group": "teaching"
+    },
+    {
+      "slug": "autonomy",
+      "name": "Autonomy experiments",
+      "type": "Perception and driving",
+      "role": "Independent and open-source work",
+      "intro": "Testing how perception and driving policies behave when conditions change.",
+      "facts": [
+        [
+          "UAV perception",
+          "422 archived frames"
+        ],
+        [
+          "Stress tests",
+          "516 paired comparisons"
+        ],
+        [
+          "Driving",
+          "CARLA simulation"
+        ]
+      ],
+      "sections": [
+        {
+          "title": "UAV landing perception",
+          "paragraphs": [
+            "I built a Python evaluation workflow and a frame-level dashboard for inspecting camera failures under blur, darkness and occlusion. The evaluation used archived images and paired stress comparisons.",
+            "The public AegisLand prototype replays saved detector output and lets readers compare wrong accepted detections with coverage. Independent camera validation is pending."
+          ]
+        },
+        {
+          "title": "Mixed-motive driving",
+          "paragraphs": [
+            "I contributed a baseline and CARLA adapter for mixed-motive driving. The initial contribution merged, and the live CARLA experiment runner is in a separate open PR."
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "AegisLand research and code",
+          "url": "https://github.com/suhaslord/uav-safety-research"
+        },
+        {
+          "label": "Offline reliability demo",
+          "url": "https://aegisland-research-cockpit.vercel.app/prototype/"
+        }
+      ],
+      "group": "research engineering",
+      "image": "assets/results/aegisland-cockpit.webp",
+      "image_width": 1440,
+      "image_height": 900,
+      "alt": "AegisLand’s landing-camera reliability explorer",
+      "caption": "AegisLand research prototype for inspecting saved perception results.",
+      "thumbnail": "assets/thumbs/aegisland-cockpit.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 640
+    },
+    {
+      "slug": "math-notes",
+      "name": "Computational mathematics",
+      "type": "Independent research",
+      "role": "Independent investigation",
+      "intro": "Exploring a continued-fraction identity and checking numerical claims with reproducible exact and high-precision tools.",
+      "facts": [
+        [
+          "Continued fractions",
+          "100-digit checks"
+        ],
+        [
+          "Jensen polynomials",
+          "Degrees through 20"
+        ],
+        [
+          "Status",
+          "Working notes"
+        ]
+      ],
+      "sections": [
+        {
+          "title": "Continued fractions",
+          "paragraphs": [
+            "I studied a parameterized continued fraction involving inverse pi squared and checked the proposed identity to 100 digits for parameters zero through seven."
+          ]
+        },
+        {
+          "title": "Jensen polynomials",
+          "paragraphs": [
+            "I checked real-rootedness and interlacing in low-degree Jensen polynomials using high-precision evaluation and Sturm sequences."
+          ]
+        }
+      ],
+      "links": [],
+      "group": "research"
     },
     {
       "slug": "network-recovery",
@@ -280,7 +785,10 @@
       ],
       "links": [],
       "image_width": 1690,
-      "image_height": 1040
+      "image_height": 1040,
+      "thumbnail": "assets/thumbs/network-outage.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 630
     },
     {
       "slug": "soft-robotics",
@@ -326,7 +834,10 @@
       "image_width": 1102,
       "image_height": 1165,
       "extra_width": 1690,
-      "extra_height": 851
+      "extra_height": 851,
+      "thumbnail": "assets/thumbs/tulsa-geometry.webp",
+      "thumbnail_width": 719,
+      "thumbnail_height": 760
     },
     {
       "slug": "nasa-cmr",
@@ -373,7 +884,10 @@
         }
       ],
       "image_width": 1600,
-      "image_height": 1000
+      "image_height": 1000,
+      "thumbnail": "assets/thumbs/nasa-platforms.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 640
     },
     {
       "slug": "aviary",
@@ -420,7 +934,10 @@
         }
       ],
       "image_width": 1690,
-      "image_height": 1040
+      "image_height": 1040,
+      "thumbnail": "assets/thumbs/aviary-inputs.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 630
     },
     {
       "slug": "cosmos",
@@ -428,7 +945,7 @@
       "short": "Merged contribution",
       "type": "Telemetry tooling",
       "role": "Open-source contributor",
-      "intro": "Letting injected telemetry keep its historical receive time.",
+      "intro": "Contributing telemetry tooling and deployment fixes to OpenC3 COSMOS.",
       "image": "assets/results/cosmos-timestamps.png",
       "alt": "Timestamp-handling code from the merged OpenC3 COSMOS historical telemetry contribution",
       "caption": "Code excerpt from my merged received_time contribution, PR #3720. The formatting is condensed for readability.",
@@ -443,6 +960,12 @@
           "title": "Checks",
           "paragraphs": [
             "Regression coverage checks both routing paths, timestamp conversion, Unix epoch zero, and Script Runner forwarding. The contribution was merged on August 19, 2026."
+          ]
+        },
+        {
+          "title": "Deployment fixes",
+          "paragraphs": [
+            "I fixed a bridge migration that could fail during upgrades and corrected the S3 readiness probe so an HTTP 503 response counts as unavailable. Both changes merged."
           ]
         }
       ],
@@ -464,10 +987,29 @@
         {
           "label": "Merged contribution",
           "url": "https://github.com/OpenC3/cosmos/pull/3720"
+        },
+        {
+          "label": "DEFAULT bridge migration (merged)",
+          "url": "https://github.com/OpenC3/cosmos/pull/4157"
+        },
+        {
+          "label": "S3 readiness probe (merged)",
+          "url": "https://github.com/OpenC3/cosmos/pull/4156"
         }
       ],
       "image_width": 1600,
-      "image_height": 1000
+      "image_height": 1000,
+      "thumbnail": "assets/thumbs/cosmos-timestamps.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 640
     }
+  ],
+  "featured_updates": [
+    "voyager",
+    "ucsc",
+    "horizon",
+    "robotics-tooling",
+    "lunar-navigation",
+    "tennisrank"
   ]
 }

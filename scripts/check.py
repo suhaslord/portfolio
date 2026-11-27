@@ -6,7 +6,7 @@ from urllib.parse import unquote, urlsplit
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
-projects = json.loads((ROOT / 'content/projects.json').read_text())['projects']
+projects = json.loads((ROOT / 'content/projects.json').read_text(encoding="utf-8"))['projects']
 routes = ['index.html', 'work.html', 'about.html', 'contact.html', 'resume.html', '404.html'] + ['work/' + p['slug'] + '.html' for p in projects]
 
 
@@ -25,14 +25,14 @@ class Document(HTMLParser):
         if tag in ['img', 'script', 'link']:
             if tag == 'img':
                 assert 'alt' in a, 'Missing image alt text'
-            ref = a.get('src') or (a.get('href') if tag == 'link' else None)
+            ref = a.get('src') or a.get('data-src') or (a.get('href') if tag == 'link' else None)
             if ref:
                 self.images.append(ref)
         if tag == 'h1':
             self.h1 += 1
 
 
-docs = {r: Document((ROOT / r).read_text()) for r in routes}
+docs = {r: Document((ROOT / r).read_text(encoding="utf-8")) for r in routes}
 for route, doc in docs.items():
     assert len(doc.ids) == len(set(doc.ids)), f'{route}: duplicate IDs'
     assert doc.h1 == 1, f'{route}: expected one h1'
@@ -49,11 +49,16 @@ for route, doc in docs.items():
         assert dest.is_file(), f'{route}: missing {ref}'
         if url.fragment and dest.suffix == '.html':
             target = dest.resolve().relative_to(ROOT.resolve()).as_posix()
-            parsed = docs.get(target) or Document(dest.read_text())
+            parsed = docs.get(target) or Document(dest.read_text(encoding="utf-8"))
             assert url.fragment in parsed.ids, f'{route}: missing anchor {ref}'
 for route in ['index.html', 'resume.html']:
-    s = (ROOT / route).read_text().lower()
+    s = (ROOT / route).read_text(encoding="utf-8").lower()
     for banned in ['abstainbench', 'echo / field', 'citizen astronomy', 'voyagercanvas', 'project-wall']:
         assert banned not in s, f'{route}: removed showcase item {banned}'
-assert len(projects) == 10
+assert len({p['slug'] for p in projects}) == len(projects)
+for project in projects:
+    expected = f'work/{project["slug"]}.html'
+    assert expected in docs['work.html'].links, f'Missing work listing for {expected}'
+    assert f'https://suhas.select/{expected}' in docs[expected].images, f'Missing canonical URL for {expected}'
+    assert '#results' not in docs[expected].links or 'results' in docs[expected].ids
 print(f'Checked {len(routes)} pages: links, anchors, images, headings and showcase scope passed.')

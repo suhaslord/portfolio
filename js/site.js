@@ -10,6 +10,8 @@
   if(curtain)curtain.dataset.navigationCount='0';
   if(gsap&&ST)gsap.registerPlugin(ST);
   if('scrollRestoration' in history)history.scrollRestoration='manual';
+  const favicon=document.querySelector('link[rel=icon]');
+  if(favicon)favicon.href=favicon.href;
 
   // One scroll engine and one curtain survive every page change.
   function configureScroll(){
@@ -137,20 +139,16 @@
     return {scope,closeMenu,destroy(){controller.abort();disposers.forEach(fn=>fn());context?.revert();gsap?.killTweensOf(scope.querySelectorAll('*'));}};
   }
 
-  function reveal(scope,{initial=false,instant=false}={}){
-    entering?.kill();root.classList.remove('page-cover-ready');
+  function reveal(scope,{instant=false}={}){
+    entering?.kill();
     if(!canMove()||instant){if(gsap&&curtain)gsap.set(curtain,{visibility:'hidden',yPercent:-115});lenis?.start();return Promise.resolve();}
-    const home=scope.dataset.barbaNamespace==='home',greeting=initial&&home&&!location.hash;
-    const covered=curtain&&(changing||initial&&!location.hash);let at=covered ? .08 : 0;
+    const home=scope.dataset.barbaNamespace==='home';
+    const covered=curtain&&changing,at=covered ? .08 : 0;
     entering=gsap.timeline();
     if(covered)lenis?.stop();
     if(covered){
       gsap.set(curtain,{y:0,yPercent:0,visibility:'visible'});gsap.set(topCurve,{scaleY:0});gsap.set(bottomCurve,{scaleY:1});
-      if(greeting){
-        const greetings=[['Hello','en'],['Bonjour','fr'],['Hola','es'],['Ciao','it'],['Olá','pt'],['Hallo','nl'],['नमस्ते','hi'],['నమస్కారం','te'],['こんにちは','ja'],['안녕하세요','ko'],['你好','zh'],['Hello','en']];
-        greetings.forEach(([text,lang],i)=>entering.call(()=>{label.textContent=text;label.lang=lang;},null,i===0?0:.22+(i-1)*.12));
-        gsap.set(label,{opacity:1,y:0});at=1.65;
-      }else{label.textContent=scope.dataset.pageTitle;label.lang='en';gsap.set(label,{opacity:1,y:0});}
+      label.textContent=scope.dataset.pageTitle;label.lang='en';gsap.set(label,{opacity:1,y:0});
       entering.to(label,{opacity:0,y:-45,duration:.5,ease:'power2.inOut'},at)
         .to(curtain,{yPercent:-115,duration:.95,ease:'expo.inOut',onComplete:()=>gsap.set(curtain,{visibility:'hidden'})},at)
         .to(bottomCurve,{scaleY:0,duration:.85,ease:'power3.inOut'},at+.1);
@@ -176,8 +174,8 @@
     }
     root.classList.remove('has-scrolled','menu-open');
   }
-  const shell=document.querySelector('[data-barba="container"]');if(!shell){root.classList.remove('page-cover-ready');return;}
-  page=mount(shell);reveal(shell,{initial:true});
+  const shell=document.querySelector('[data-barba="container"]');if(!shell)return;
+  page=mount(shell);reveal(shell,{instant:true});
 
   const normalize=path=>path.replace(/index\.html$/,'');
   document.addEventListener('click',event=>{
@@ -228,10 +226,7 @@
   }]});
   // Validate browser-cached HTML after a deployment, while retaining Barba prefetching.
   window.barba?.headers?.set('Cache-Control','no-cache');
-  // Wheel input can hurry the entrance, but never teleports its transforms to the end.
-  window.addEventListener('wheel',()=>{if(!changing&&entering?.isActive())entering.timeScale(1.6);},{passive:true});
-  document.addEventListener('keydown',event=>{if(!changing&&['Tab','PageDown','PageUp','End','Home','ArrowDown','ArrowUp'].includes(event.key))entering?.progress(1);});
   reduce.addEventListener('change',()=>{entering?.progress(1);page.destroy();configureScroll();page=mount(document.querySelector('[data-barba="container"]'));ST?.refresh();});
   fine.addEventListener('change',()=>{if(changing)return;page.destroy();configureScroll();page=mount(document.querySelector('[data-barba="container"]'));ST?.refresh();});
-  window.addEventListener('pageshow',event=>{if(event.persisted){changing=false;root.classList.remove('page-cover-ready','is-transitioning');if(gsap)gsap.set(curtain,{visibility:'hidden',yPercent:-115});lenis?.start();}});
+  window.addEventListener('pageshow',event=>{if(event.persisted){changing=false;root.classList.remove('is-transitioning');if(gsap)gsap.set(curtain,{visibility:'hidden',yPercent:-115});lenis?.start();}});
 })();

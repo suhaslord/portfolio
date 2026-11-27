@@ -58,17 +58,25 @@ def bottom(prefix=''):
 
 def portrait(prefix='', alt='', eager=False):
     loading = 'eager' if eager else 'lazy'
-    return f'<span class="profile-crop"><img class="profile-photo" src="{prefix}assets/portrait/suhas.png" alt="{E(alt)}" width="442" height="428" loading="{loading}" decoding="async"></span>'
+    priority = ' fetchpriority="high"' if eager else ''
+    return f'<span class="profile-crop"><img class="profile-photo" src="{prefix}assets/portrait/suhas.webp" alt="{E(alt)}" width="442" height="428" loading="{loading}" decoding="async"{priority}></span>'
 
 
 def footer(prefix=''):
     return f'''<section class="contact-section" id="contact" aria-labelledby="contact-title" data-footer-reveal><div class="contact-curve" aria-hidden="true"></div><div class="footer-content"><div class="contact-inner wrap"><h2 class="contact-title" id="contact-title"><span><span class="contact-avatar" aria-hidden="true">{portrait(prefix)}</span>Let’s work</span><span>together.</span></h2>{arrow('down-left', 'contact-arrow')}<div class="contact-line"><div class="contact-cta-wrap"><a class="circle-button liquid magnetic" href="{prefix}contact.html" data-transition-title="Contact" data-magnet=".45">{fill('Get in touch')}</a></div><div class="contact-details">{pill('mailto:' + EMAIL, EMAIL)}{pill(GITHUB, 'GitHub ↗', 'target="_blank" rel="noopener noreferrer"')}</div></div></div>{bottom(prefix)}</div></section>'''
 
 
+def preview_source(project):
+    return project.get('thumbnail') or project.get('image')
+
+
 def thumb(p, prefix='', cls='work-thumb'):
+    if not p.get('image'):
+        return ''
     kind = ' is-logo' if p.get('logo') else (' is-photo' if p.get('photo') else '')
-    dimensions = f' width="{p["image_width"]}" height="{p["image_height"]}"' if p.get('image_width') else ''
-    return f'<span class="{cls}{kind}"><img src="{prefix}{p["image"]}" alt="{E(p["alt"])}"{dimensions} loading="lazy" decoding="async"></span>'
+    width = p.get('thumbnail_width', p['image_width'])
+    height = p.get('thumbnail_height', p['image_height'])
+    return f'<span class="{cls}{kind}"><img src="{prefix}{preview_source(p)}" alt="{E(p["alt"])}" width="{width}" height="{height}" loading="lazy" decoding="async"></span>'
 
 
 
@@ -76,13 +84,18 @@ def previews(projects, prefix=''):
     panes = []
     for p in projects:
         kind = ' is-logo' if p.get('logo') else (' is-photo' if p.get('photo') else '')
-        panes.append(f'<div class="preview-pane{kind}"><img data-src="{prefix}{p["image"]}" alt="" decoding="async"></div>')
+        image = f'<img data-src="{prefix}{preview_source(p)}" alt="" decoding="async">' if p.get('image') else ''
+        panes.append(f'<div class="preview-pane{kind}">{image}</div>')
     return '<div class="work-preview" aria-hidden="true"><div class="preview-rail">' + ''.join(panes) + '</div></div><div class="work-preview-action" aria-hidden="true">View</div>'
 
 
 def project_row(p, i, archive=False):
-    location, _, group = META[p['slug']]
-    preview = ' data-cursor-only="View"' if archive else f' data-preview="{p["image"]}" data-preview-index="{i}" data-groups="{group}"'
+    location, _, group = project_meta(p)
+    preview = ' data-cursor-only="View"'
+    if not archive:
+        preview += f' data-groups="{group}"'
+        if p.get('image'):
+            preview = f' data-preview="{preview_source(p)}" data-preview-index="{i}" data-groups="{group}"'
     return f'''<a class="work-row work-item" href="work/{p['slug']}.html" data-transition-title="{E(p['name'])}"{preview}>{thumb(p)}<h3>{E(p['name'])}</h3><span class="work-location">{location}</span><p>{E(p['type'])}</p><span class="work-year">2026</span></a>'''
 
 
@@ -90,10 +103,25 @@ def table_head():
     return '<div class="work-table-head" aria-hidden="true"><span>Project</span><span>Location</span><span>Work</span><span>Year</span></div>'
 
 
+def project_meta(project):
+    return META.get(project['slug'], ('Remote', project['role'], project.get('group', 'engineering')))
+
+
+def recent_work(projects, selected):
+    by_slug = {project['slug']: project for project in projects}
+    entries = []
+    for slug in selected:
+        project = by_slug[slug]
+        title = E(project['name'])
+        entries.append(f'<li><a href="work/{slug}.html" data-transition-title="{title}"><strong>{title}</strong><span>{E(project["intro"])}</span></a></li>')
+    return '<section class="recent-work wrap" aria-labelledby="recent-work-title"><h2 id="recent-work-title">Recent work</h2><ul>' + ''.join(entries) + '</ul></section>'
+
+
 def work(projects):
-    research = sum('research' in META[p['slug']][2] for p in projects)
-    engineering = sum('engineering' in META[p['slug']][2] for p in projects)
-    filters = ''.join(f'<button type="button" class="filter-button liquid magnetic" data-work-filter="{key}" aria-pressed="{str(key == "all").lower()}">{fill(name + (f"<sup>{count}</sup>" if count else ""))}</button>' for key, name, count in [('all', 'All', 0), ('research', 'Research', research), ('engineering', 'Engineering', engineering)])
+    research = sum('research' in project_meta(p)[2] for p in projects)
+    engineering = sum('engineering' in project_meta(p)[2] for p in projects)
+    teaching = sum('teaching' in project_meta(p)[2] for p in projects)
+    filters = ''.join(f'<button type="button" class="filter-button liquid magnetic" data-work-filter="{key}" aria-pressed="{str(key == "all").lower()}">{fill(name + (f"<sup>{count}</sup>" if count else ""))}</button>' for key, name, count in [('all', 'All', 0), ('research', 'Research', research), ('engineering', 'Engineering', engineering), ('teaching', 'Teaching', teaching)])
     list_icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4H22M2 9H22M2 14H22M2 19H22"/></svg>'
     grid_icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2H9V9H2ZM15 2H22V9H15ZM2 15H9V22H2ZM15 15H22V22H15Z"/></svg>'
     return f'''<main id="main" class="work-page"><header class="page-hero wrap"><h1 class="page-heading">Research &amp;<br>engineering.</h1><div class="work-controls"><div class="work-filters" role="group" aria-label="Filter projects">{filters}</div><div class="view-controls" role="group" aria-label="Project layout"><button type="button" class="view-button liquid magnetic" data-work-view="list" aria-label="List view" aria-pressed="true">{fill(list_icon)}</button><button type="button" class="view-button liquid magnetic" data-work-view="grid" aria-label="Grid view" aria-pressed="false">{fill(grid_icon)}</button></div></div></header><section class="work-browser wide-wrap" aria-label="Selected projects"><p class="sr-only" role="status" data-work-status>{len(projects)} projects</p>{table_head()}<div class="project-collection">{''.join(project_row(p, i) for i, p in enumerate(projects))}</div></section><div class="more-work wrap">{pill('about.html#recognition', 'Teaching & recognition', title='About')}</div></main>{previews(projects)}'''
@@ -116,11 +144,12 @@ def gallery(projects):
             p = by_slug[slug]
             cells.append(f'<a class="evidence-tile" href="work/{slug}.html" data-transition-title="{E(p["name"])}" data-cursor-only="View"><span class="evidence-image">{thumb(p, cls="evidence-media")}</span><span class="evidence-caption"><span>{E(p["name"])}</span><span>{E(p["type"])}</span></span></a>')
         rows.append('<div class="evidence-track">' + ''.join(cells) + '</div>')
-    return '<section class="evidence-gallery" aria-labelledby="evidence-title"><div class="wide-wrap"><h2 id="evidence-title" class="small-heading">Research &amp; merged contributions</h2></div>' + ''.join(rows) + '</section>'
+    return '<section class="evidence-gallery" aria-labelledby="evidence-title"><div class="wide-wrap"><h2 id="evidence-title" class="small-heading">Research &amp; open-source work</h2></div>' + ''.join(rows) + '</section>'
 
 
 def about():
     community = [
+        ('Peer Programming', 'Volunteer Python instructor', 'Developing a beginner curriculum and teaching materials'),
         ('Steel City Codes', 'Computer-science instructor', '31 verified hours · summer 2026'),
         ('STEM·E', 'Game-design volunteer', '43 verified hours'),
         ('LearnToBe', 'Math & English tutor', ''),
@@ -130,7 +159,7 @@ def about():
     ]
     rows = ''.join(f'<article class="experience-row"><span class="experience-index">0{i}</span><h3>{E(name)}</h3><div><p>{E(role)}</p>' + (f'<span>{E(detail)}</span>' if detail else '') + '</div></article>' for i, (name, role, detail) in enumerate(community, 1))
     jobs = ''.join(f'<article class="experience-row"><h3>{E(name)}</h3><p>{E(role)}</p></article>' for name, role in [('Seagulls / OpenStage', 'Lead AI Engineer → Lead QA Tester'), ('ExoVista', 'Growth intern'), ('Cruze', 'Fleet outreach & business development intern'), ('Venture Starters', 'Internship participation')])
-    return f'''<main id="main" class="about-page"><header class="page-hero wrap"><h1 class="page-heading">I’m Suhas,<br>a student in California.</h1><div class="about-divider"><div class="about-orb" aria-hidden="true">{globe()}</div></div></header><section class="about-intro wide-wrap"><div class="about-copy"><p>I’m a sophomore at River Islands High School. I work with research teams on AI, navigation, robotics, and network recovery.</p><p>Outside that, I teach, tutor, and coach soccer.</p>{pill('resume.html', 'Full résumé', title='Résumé')}</div><figure class="about-image"><div class="about-image-frame is-portrait">{portrait(alt='Suhas Beemineni', eager=True)}</div></figure></section><section class="about-disciplines" id="research"><div class="wide-wrap"><h2>What I work on</h2><div class="discipline-grid"><article><span class="discipline-number">01</span><h3>Research</h3><p>UC Santa Cruz, San Diego State, Cal Poly Pomona, and the University of Tulsa.</p>{pill('work.html', 'See the work', title='Work')}</article><article><span class="discipline-number">02</span><h3>Engineering</h3><p>AI and testing at Seagulls. Merged contributions to NASA, Aviary, COSMOS, and Elodin.</p></article><article><span class="discipline-number">03</span><h3>TennisRank</h3><p>I built a school tennis-ranking app with a challenge ladder and team-aware doubles logic.</p>{pill('https://github.com/suhaslord/tennisrank-ai', 'View project ↗', 'target="_blank" rel="noopener noreferrer"')}</article></div></div></section>{recognition()}<section class="community-section wide-wrap" id="community"><header class="section-heading-row"><h2 class="section-heading">Outside<br>my projects.</h2>{arrow('down-left', 'section-arrow')}</header><div class="experience-list">{rows}</div></section><section class="experience-section wide-wrap"><h2 class="section-heading">Work experience.</h2><div class="experience-list jobs-list">{jobs}</div></section><section class="education-section wrap"><span class="small-heading">Education</span><h2>River Islands<br>High School.</h2><div><p>Class of 2029 · Lathrop, California</p><p>Grade 9 weighted GPA: 4.49</p><p>English &amp; Telugu. Learning Spanish.</p>{pill('resume.html', 'Courses & full résumé', title='Résumé')}</div></section></main>'''
+    return f'''<main id="main" class="about-page"><header class="page-hero wrap"><h1 class="page-heading">I’m Suhas,<br>a student in California.</h1><div class="about-divider"><div class="about-orb" aria-hidden="true">{globe()}</div></div></header><section class="about-intro wide-wrap"><div class="about-copy"><p>I’m a sophomore at River Islands High School. I build and test software for AI, spacecraft simulation, robotics, and controls.</p><p>I also teach Python at Peer Programming, tutor, and coach soccer.</p>{pill('resume.html', 'Full résumé', title='Résumé')}</div><figure class="about-image"><div class="about-image-frame is-portrait">{portrait(alt='Suhas Beemineni', eager=True)}</div></figure></section><section class="about-disciplines" id="research"><div class="wide-wrap"><h2>What I work on</h2><div class="discipline-grid"><article><span class="discipline-number">01</span><h3>Research</h3><p>UC Santa Cruz, San Diego State, Cal Poly Pomona, and the University of Tulsa.</p>{pill('work.html', 'See the work', title='Work')}</article><article><span class="discipline-number">02</span><h3>Engineering</h3><p>AI and testing at Seagulls. Merged contributions to Elodin, NASA python_cmr, Aviary, COSMOS, OpenAMRobot, and Basilisk.</p></article><article><span class="discipline-number">03</span><h3>TennisRank</h3><p>I built a school tennis-ranking app with a challenge ladder and team-aware doubles logic.</p>{pill('work/tennisrank.html', 'View project', title='TennisRank')}</article></div></div></section>{recognition()}<section class="community-section wide-wrap" id="community"><header class="section-heading-row"><h2 class="section-heading">Outside<br>my projects.</h2>{arrow('down-left', 'section-arrow')}</header><div class="experience-list">{rows}</div></section><section class="experience-section wide-wrap"><h2 class="section-heading">Work experience.</h2><div class="experience-list jobs-list">{jobs}</div></section><section class="education-section wrap"><span class="small-heading">Education</span><h2>River Islands<br>High School.</h2><div><p>Class of 2029 · Lathrop, California</p><p>Grade 9 weighted GPA: 4.49</p><p>English &amp; Telugu. Learning Spanish.</p>{pill('resume.html', 'Courses & full résumé', title='Résumé')}</div></section></main>'''
 
 
 def contact():
@@ -148,27 +177,30 @@ def contact():
     return f'''<main id="main" class="contact-page-main wrap"><header class="contact-heading"><h1 class="page-heading">Let’s start a<br>conversation.</h1><div class="contact-identity"><span class="contact-avatar" aria-hidden="true">{portrait()}</span>{arrow('up-right')}</div></header><div class="contact-layout"><form class="contact-form" action="mailto:{EMAIL}" method="get" data-contact-form>{''.join(rows)}<div class="contact-field"><span class="field-number" aria-hidden="true">05</span><label for="contact-message">Your message</label><textarea id="contact-message" name="message" rows="5" placeholder="Hi Suhas, ... *" required></textarea></div><div class="contact-send"><button class="circle-button liquid magnetic" type="submit" data-magnet=".45">{fill('Send email')}</button><p class="contact-form-note">Opens a draft in your email app.</p></div><p class="contact-form-status" role="status" data-contact-status></p><a class="contact-draft-link" data-contact-draft hidden>Open email draft ↗</a></form><aside class="contact-aside"><div><h2>Contact details</h2><a href="mailto:{EMAIL}">{EMAIL}</a></div><div><h2>Based in</h2><p>California, United States</p></div><div><h2>Links</h2><a href="{GITHUB}" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="resume.html" data-transition-title="Résumé">Résumé</a></div></aside></div></main>'''
 
 
-def case_ending(p, prefix='../', count=10):
+def case_ending(p, count, prefix='../'):
     return f'''<section class="case-ending" data-footer-reveal><div class="contact-curve" aria-hidden="true"></div><div class="footer-content"><div class="wrap"><a class="next-case" href="{prefix}work/{p['slug']}.html" data-transition-title="{E(p['name'])}" data-cursor-only="Next case"><span class="next-label">Next case</span><span class="next-title">{E(p['name'])}</span>{thumb(p, prefix, 'next-case-image')}</a><div class="all-work-link">{pill(prefix + 'work.html', f'All work <sup>{count}</sup>', title='Work')}</div></div>{bottom(prefix)}</div></section><div class="cursor-badge" aria-hidden="true">Next case</div>'''
 
 
-def project(p, next_project):
-    _, role, _ = META[p['slug']]
+def project(p, next_project, count):
+    _, role, _ = project_meta(p)
     credit = f' <a href="{p["credit_url"]}" target="_blank" rel="noopener noreferrer">Source ↗</a>' if p.get('credit_url') else ''
     kind = ' is-logo' if p.get('logo') else (' is-photo' if p.get('photo') else '')
     primary = p.get('links', [])
     href = primary[0]['url'] if primary else '#results'
     external = ' target="_blank" rel="noopener noreferrer"' if primary else ''
     visit = f'<a class="circle-button liquid magnetic case-visit" href="{E(href)}"{external}>{fill("View source ↗" if primary else "See results")}</a>'
-    image = f'<figure class="case-figure case-primary wide-wrap" id="results">{visit}<div class="case-image{kind}"><a href="../{p["image"]}" target="_blank" rel="noopener" aria-label="Open full-size result image"><img src="../{p["image"]}" alt="{E(p["alt"])}" width="{p["image_width"]}" height="{p["image_height"]}" decoding="async"></a></div><figcaption>{E(p.get("caption", ""))}{credit}</figcaption></figure>'
+    image = ""
+    if p.get("image"):
+        image = f'<figure class="case-figure case-primary wide-wrap" id="results">{visit}<div class="case-image{kind}"><a href="../{p["image"]}" target="_blank" rel="noopener" aria-label="Open full-size result image"><img src="../{p["image"]}" alt="{E(p["alt"])}" width="{p["image_width"]}" height="{p["image_height"]}" decoding="async"></a></div><figcaption>{E(p.get("caption", ""))}{credit}</figcaption></figure>'
     sections = ''.join('<section data-flow-group><h2>' + E(s['title']) + '</h2>' + ''.join('<p>' + E(t) + '</p>' for t in s['paragraphs']) + '</section>' for s in p['sections'])
     facts = ''.join(f'<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in p.get('facts', []))
     links = ''.join(f'<a href="{E(l["url"])}" target="_blank" rel="noopener noreferrer">{E(l["label"])} ↗</a>' for l in primary)
+    sources = f'<div class="case-links">{links}</div>' if links else ""
     extra = ''
     if p.get('extra_image'):
         extra = f'<figure class="case-figure wide-wrap"><div class="case-image"><img src="../{p["extra_image"]}" alt="{E(p["extra_alt"])}" width="{p["extra_width"]}" height="{p["extra_height"]}" loading="lazy" decoding="async"></div></figure>'
-    body = f'''<main id="main" class="case-page"><header class="page-hero case-heading wrap"><h1>{E(p['name'])}</h1><div class="case-meta"><p><span>Role</span>{E(role)}</p><p><span>Work</span>{E(p['type'])}</p><p><span>Year</span>2026</p></div></header>{image}<div class="case-content wrap"><dl class="case-facts">{facts}</dl><article class="case-body"><p class="case-lead">{E(p['intro'])}</p>{sections}<div class="case-links">{links}</div></article></div>{extra}</main>'''
-    return body, case_ending(next_project)
+    body = f'''<main id="main" class="case-page"><header class="page-hero case-heading wrap"><h1>{E(p['name'])}</h1><div class="case-meta"><p><span>Role</span>{E(role)}</p><p><span>Work</span>{E(p['type'])}</p><p><span>Year</span>2026</p></div></header>{image}<div class="case-content wrap"><dl class="case-facts">{facts}</dl><article class="case-body"><p class="case-lead">{E(p['intro'])}</p>{sections}{sources}</article></div>{extra}</main>'''
+    return body, case_ending(next_project, count)
 
 
 def home_recognition(compact=False):
