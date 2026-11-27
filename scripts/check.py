@@ -59,6 +59,8 @@ assert len({p['slug'] for p in projects}) == len(projects)
 for project in projects:
     expected = f'work/{project["slug"]}.html'
     assert expected in docs['work.html'].links, f'Missing work listing for {expected}'
+    assert '../' + project['image'] in docs[expected].images, f'Missing case image for {expected}'
+    assert (project.get('thumbnail') or project['image']) in docs['work.html'].images, f'Missing preview for {expected}'
     assert f'https://suhas.select/{expected}' in docs[expected].images, f'Missing canonical URL for {expected}'
     assert '#results' not in docs[expected].links or 'results' in docs[expected].ids
 print(f'Checked {len(routes)} pages: links, anchors, images, headings and showcase scope passed.')

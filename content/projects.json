@@ -409,37 +409,53 @@
       "name": "TennisRank",
       "type": "Product engineering",
       "role": "Independent developer",
-      "intro": "A school tennis ranking board with spreadsheet imports and a coach-verified challenge ladder.",
+      "intro": "I built TennisRank for River Islands High School tennis so players can see where they stand and coaches can review results before official ranks change.",
       "group": "engineering",
       "sections": [
         {
-          "title": "Rankings and challenges",
+          "title": "Current team standings",
           "paragraphs": [
-            "I built rankings for singles, doubles and mixed play. Invited singles players can accept a challenge and submit a score. Coach approval updates ladder positions and preserves rank history."
+            "On November 27, 2026, the live team workspace showed 39 standings entries after removing three spreadsheet subtotal rows. There were 19 boys’ and seven girls’ singles entries, nine boys’ doubles entries and four mixed doubles entries. The girls’ doubles board had no entries in this snapshot.",
+            "Twenty of the 26 singles players had a recorded win or loss. Doubles figures count recorded pair entries. Invited team members can see individual wins, losses, win rates and standings in the live workspace."
           ]
         },
         {
-          "title": "Recent import fixes",
+          "title": "How it helps River Islands tennis",
           "paragraphs": [
-            "I improved how imports handle abbreviated roster names, skip empty or reference-only tabs, and display winner names and rankings."
+            "Players can check their record and who they’re eligible to challenge, schedule a match and submit a score in one place. Coaches can use five boards to review singles and doubles results when planning lineups.",
+            "Coaches import and preview changes from the team spreadsheet they already use. They approve challenge scores before they change the official singles ladders. The rank history records what changed, so players and coaches can trace the result behind a move."
+          ]
+        },
+        {
+          "title": "Spreadsheet import improvements",
+          "paragraphs": [
+            "I updated imports to recognize abbreviated roster tabs, skip empty or reference-only tabs, and display winner names and rankings correctly."
           ]
         }
       ],
       "facts": [
         [
-          "Rankings",
-          "Singles, doubles and mixed"
+          "Live snapshot",
+          "November 27, 2026"
         ],
         [
-          "Challenge ladder",
-          "Invited players"
+          "Singles entries",
+          "26"
         ],
         [
-          "Results",
+          "Doubles and mixed entries",
+          "13"
+        ],
+        [
+          "Official ladder changes",
           "Coach approval"
         ]
       ],
       "links": [
+        {
+          "label": "Live team standings (team sign-in)",
+          "url": "https://tennisrank-ai.vercel.app/"
+        },
         {
           "label": "Project repository",
           "url": "https://github.com/suhaslord/tennisrank-ai"
@@ -457,14 +473,15 @@
           "url": "https://github.com/suhaslord/tennisrank-ai/pull/17"
         }
       ],
-      "image": "assets/results/tennisrank.webp",
+      "image": "assets/results/tennisrank-standings.webp",
       "image_width": 1440,
-      "image_height": 1000,
-      "alt": "TennisRank’s team ranking board and challenge inbox displaying clearly labeled synthetic demo data",
-      "caption": "TennisRank’s public demo uses synthetic data. The live team workspace requires an invitation.",
-      "thumbnail": "assets/thumbs/tennisrank.webp",
+      "image_height": 900,
+      "alt": "Live TennisRank standings entry counts by board: boys singles 19, girls singles 7, boys doubles 9, girls doubles 0, and mixed doubles 4.",
+      "caption": "Aggregate counts from TennisRank’s live All players view on November 27, 2026. Spreadsheet subtotal rows are excluded.",
+      "thumbnail": "assets/thumbs/tennisrank-standings.webp",
       "thumbnail_width": 1024,
-      "thumbnail_height": 711
+      "thumbnail_height": 640,
+      "visit_label": "Team sign-in ↗"
     },
     {
       "slug": "careroute",
@@ -500,7 +517,15 @@
           "label": "Hackathon submission",
           "url": "https://devpost.com/software/careroute-yojhp6"
         }
-      ]
+      ],
+      "image": "assets/results/careroute-flow.webp",
+      "image_width": 1440,
+      "image_height": 900,
+      "alt": "CareRoute’s three paths: urgent help, affordable care and visit preparation.",
+      "caption": "Diagram of the three paths in the published CareRoute prototype description.",
+      "thumbnail": "assets/thumbs/careroute-flow.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 640
     },
     {
       "slug": "robotics-tooling",
@@ -570,7 +595,15 @@
           "url": "https://github.com/AVSLab/basilisk/pull/1603"
         }
       ],
-      "group": "engineering"
+      "group": "engineering",
+      "image": "assets/results/basilisk-moving-cameras.webp",
+      "image_width": 1440,
+      "image_height": 900,
+      "alt": "Rotation traces for two independent spacecraft camera mounts, with their commands changing at 15 seconds.",
+      "caption": "Recorded rotation-profiler outputs from the merged Basilisk moving-camera example, run with visualization disabled.",
+      "thumbnail": "assets/thumbs/basilisk-moving-cameras.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 640
     },
     {
       "slug": "engineering-benchmarks",
@@ -613,7 +646,15 @@
         }
       ],
       "links": [],
-      "group": "engineering"
+      "group": "engineering",
+      "image": "assets/results/motor-step-load.webp",
+      "image_width": 1440,
+      "image_height": 900,
+      "alt": "At the lowest simulated motor inertia, speed dropped by 34.1 RPM with PI and 21.2 RPM with PID.",
+      "caption": "Speed-dip comparison from the lowest-inertia case in the motor step-load simulation.",
+      "thumbnail": "assets/thumbs/motor-step-load.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 640
     },
     {
       "slug": "peer-programming",
@@ -650,7 +691,15 @@
         }
       ],
       "links": [],
-      "group": "teaching"
+      "group": "teaching",
+      "image": "assets/results/peer-python-exercise.webp",
+      "image_width": 1440,
+      "image_height": 900,
+      "alt": "A Python exercise using a temperature input, an if/else statement and two boundary test values.",
+      "caption": "Representative exercise written for this case study to demonstrate the lesson structure.",
+      "thumbnail": "assets/thumbs/peer-python-exercise.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 640
     },
     {
       "slug": "autonomy",
@@ -742,7 +791,15 @@
         }
       ],
       "links": [],
-      "group": "research"
+      "group": "research",
+      "image": "assets/results/math-interlacing.webp",
+      "image_width": 1440,
+      "image_height": 900,
+      "alt": "Four real roots of a quartic alternate with the three real roots of its derivative.",
+      "caption": "Worked illustration of interlacing, using a quartic with roots −3, −1, 1 and 3 and its derivative.",
+      "thumbnail": "assets/thumbs/math-interlacing.webp",
+      "thumbnail_width": 1024,
+      "thumbnail_height": 640
     },
     {
       "slug": "network-recovery",

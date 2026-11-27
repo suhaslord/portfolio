@@ -213,7 +213,7 @@
           "role": "Independent software project",
           "date": "2026",
           "points": [
-            "Built a tennis ranking board and coach-verified singles challenge ladder. Improved spreadsheet imports for abbreviated roster tabs and reference data."
+            "Built the River Islands High School tennis standings and challenge workflow. Players can submit scores, while coaches preview spreadsheet imports and approve official singles ladder updates."
           ],
           "url": "work/tennisrank.html"
         },
