@@ -5,10 +5,10 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import json
 
+from site_parts import WORK_FILTERS
+
 ROOT = Path(__file__).resolve().parents[1]
-data = json.loads((ROOT / 'content/projects.json').read_text(encoding="utf-8"))
-projects = data['projects']
-sections = data['work_sections']
+projects = json.loads((ROOT / 'content/projects.json').read_text(encoding="utf-8"))['projects']
 routes = ['index.html', 'work.html', 'about.html', 'contact.html', 'resume.html', '404.html'] + ['work/' + p['slug'] + '.html' for p in projects]
 
 
@@ -16,10 +16,15 @@ class Document(HTMLParser):
     def __init__(self, source):
         super().__init__()
         self.ids, self.links, self.images, self.h1 = [], [], [], 0
+        self.filters, self.groups = [], []
         self.feed(source)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if 'data-work-filter' in a:
+            self.filters.append(a['data-work-filter'])
+        if 'data-groups' in a:
+            self.groups.append(a['data-groups'])
         if 'id' in a:
             self.ids.append(a['id'])
         if tag == 'a' and a.get('href'):
@@ -57,18 +62,12 @@ for route in ['index.html', 'resume.html']:
     s = (ROOT / route).read_text(encoding="utf-8").lower()
     for banned in ['abstainbench', 'echo / field', 'citizen astronomy', 'voyagercanvas', 'project-wall']:
         assert banned not in s, f'{route}: removed showcase item {banned}'
-case_slugs = [p['slug'] for p in projects]
-listed_cases = [slug for section in sections for slug in section['cases']]
-assert len(set(case_slugs)) == len(case_slugs), 'Duplicate project slug'
-assert sorted(listed_cases) == sorted(case_slugs), 'Each project must be assigned to one Work category'
-for section in sections:
-    identifier = section['id']
-    assert '#' + identifier in docs['work.html'].links, f'Missing category link for {identifier}'
-    case_paths = ['work/' + slug + '.html' for slug in section['cases']]
-    next_paths = ['../' + path for path in case_paths[1:]] + ['../work.html#' + identifier]
-    for case_path, next_path in zip(case_paths, next_paths):
-        assert docs['work.html'].links.count(case_path) == 1, f'Expected one listing for {case_path}'
-        assert next_path in docs[case_path].links, f'Missing category navigation from {case_path}'
+filters = [key for key, name in WORK_FILTERS]
+assert docs['work.html'].filters == filters, 'Work category buttons are missing or out of order'
+groups = [p['group'] for p in projects]
+assert set(groups) == set(filters) - {'all'}, 'Every case must belong to a Work category'
+assert docs['work.html'].groups == groups, 'Work rows must use the matching category'
+assert len({p['slug'] for p in projects}) == len(projects)
 for project in projects:
     expected = f'work/{project["slug"]}.html'
     assert expected in docs['work.html'].links, f'Missing work listing for {expected}'

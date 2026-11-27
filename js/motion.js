@@ -206,7 +206,7 @@
       gsap.to(badge,{scale:.85,autoAlpha:0,duration:.22,ease:'power2.out',overwrite:'auto'});
     };
     const activate=row=>{
-      if(!row||row.hidden||!scope.contains(row)||!canPreview()){hide();return;}
+      if(!row||row.hidden||row.closest('.work-browser.is-grid')||!scope.contains(row)||!canPreview()){hide();return;}
       if(active===row)return;
       restore(active);active=row;
       const index=Number(row.dataset.previewIndex);
@@ -232,7 +232,7 @@
     on(document,'pointermove',event=>{if(event.pointerType==='touch'){known=false;hide({instant:true});return;}known=true;pointer.x=event.clientX;pointer.y=event.clientY;request();});
     on(document,'pointerout',event=>{if(!event.relatedTarget){known=false;hide();}});
     on(document,'keydown',()=>{known=false;hide({instant:true});});
-    on(window,'scroll',request,{passive:true});on(window,'blur',()=>{known=false;hide();});on(scope,'click',hide);
+    on(window,'scroll',request,{passive:true});on(window,'blur',()=>{known=false;hide();});on(scope,'click',hide);on(window,'work:change',hide);
     scrollEngine?.on('scroll',request);cleanup(()=>scrollEngine?.off('scroll',request));
     const px=gsap.quickSetter(preview,'x','px'),py=gsap.quickSetter(preview,'y','px'),rotation=gsap.quickSetter(preview,'rotation','deg');
     const bx=gsap.quickSetter(badge,'x','px'),by=gsap.quickSetter(badge,'y','px');

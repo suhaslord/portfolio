@@ -32,7 +32,7 @@ def page(path, title, description, body, home=False, kind='', ending=None):
     vendors = ''.join(f'<script src="{prefix}js/vendor/{name}" defer></script>' for name in ['gsap.min.js', 'ScrollTrigger.min.js', 'lenis.min.js', 'barba.umd.js'])
     body_class = f'{"home" if home else "interior"} page-{kind}'
     document = f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" content="{E(description)}"><meta name="author" content="Suhas Beemineni"><meta name="theme-color" content="{theme}"><meta name="color-scheme" content="light"><link rel="canonical" href="{canonical}"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(description)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{BASE}assets/og/portfolio.png"><meta property="og:image:alt" content="Suhas Beemineni, engineering and research portfolio"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="{prefix}assets/fonts/dm-sans-variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="{prefix}css/site.css?v={rev('css/site.css')}"><link rel="stylesheet" href="{prefix}css/flow.css?v={rev('css/flow.css')}"><script type="application/ld+json">{person}</script><noscript><style>.menu-toggle{{display:none}}.desktop-nav{{display:flex!important;gap:16px}}.site-header{{padding-right:24px}}.reveal{{opacity:1;transform:none}}@media(max-width:767px){{.site-header{{display:block;height:auto;padding:12px 24px}}.desktop-nav{{flex-wrap:wrap}}.desktop-nav a{{padding-inline:0}}}}</style></noscript></head><body class="{body_class}" data-page-title="{E(label)}" data-barba="wrapper">{parts.transition('Hello' if home else label)}<div class="site-shell" data-barba="container" data-barba-namespace="{kind}" data-body-class="{body_class}" data-page-title="{E(label)}">{parts.navigation(prefix, active, 'Hello' if home else label)}{body}{ending}</div>{vendors}<script src="{prefix}js/motion.js?v={rev('js/motion.js')}" defer></script><script src="{prefix}js/pages.js?v={rev('js/pages.js')}" defer></script><script src="{prefix}js/flow.js?v={rev('js/flow.js')}" defer></script><script src="{prefix}js/site.js?v={rev('js/site.js')}" defer></script></body></html>'''
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" content="{E(description)}"><meta name="author" content="Suhas Beemineni"><meta name="theme-color" content="{theme}"><meta name="color-scheme" content="light"><link rel="canonical" href="{canonical}"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(description)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{BASE}assets/og/portfolio.png"><meta property="og:image:alt" content="Suhas Beemineni, engineering and research portfolio"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="{prefix}assets/fonts/dm-sans-variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="{prefix}css/site.css?v={rev('css/site.css')}"><link rel="stylesheet" href="{prefix}css/flow.css?v={rev('css/flow.css')}"><script type="application/ld+json">{person}</script><noscript><style>.menu-toggle,.work-controls{{display:none}}.desktop-nav{{display:flex!important;gap:16px}}.site-header{{padding-right:24px}}.reveal{{opacity:1;transform:none}}</style></noscript></head><body class="{body_class}" data-page-title="{E(label)}" data-barba="wrapper">{parts.transition('Hello' if home else label)}<div class="site-shell" data-barba="container" data-barba-namespace="{kind}" data-body-class="{body_class}" data-page-title="{E(label)}">{parts.navigation(prefix, active, 'Hello' if home else label)}{body}{ending}</div>{vendors}<script src="{prefix}js/motion.js?v={rev('js/motion.js')}" defer></script><script src="{prefix}js/pages.js?v={rev('js/pages.js')}" defer></script><script src="{prefix}js/flow.js?v={rev('js/flow.js')}" defer></script><script src="{prefix}js/site.js?v={rev('js/site.js')}" defer></script></body></html>'''
     dest = ROOT / path
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(document, encoding="utf-8")
@@ -58,7 +58,8 @@ def home():
 
 
 
-def resume(data):
+def resume():
+    data = json.loads((ROOT / 'content/resume.json').read_text(encoding="utf-8"))
     edu = data['education']
     sections = []
     for group in data['sections']:
@@ -85,24 +86,14 @@ def redirect(path):
 def main():
     home()
     projects = DATA['projects']
-    project_by_slug = {p['slug']: p for p in projects}
-    sections = [
-        {**section, 'projects': [project_by_slug[slug] for slug in section['cases']]}
-        for section in DATA['work_sections']
-    ]
-    resume_data = json.loads((ROOT / 'content/resume.json').read_text(encoding="utf-8"))
-    resume_sections = {section['id']: section for section in resume_data['sections']}
-    for section in sections:
-        section_projects = section['projects']
-        next_projects = section_projects[1:] + [None]
-        for p, next_project in zip(section_projects, next_projects):
-            body, ending = parts.project(p, section, next_project)
-            page('work/' + p['slug'] + '.html', p['name'] + ' | Suhas Beemineni', p['intro'], body, kind='case', ending=ending)
-    page('work.html', 'Work | Suhas Beemineni', 'Projects, research, leadership, volunteering and other work.', parts.work(sections, resume_sections), kind='work')
+    for i, p in enumerate(projects):
+        body, ending = parts.project(p, projects[(i + 1) % len(projects)], len(projects))
+        page('work/' + p['slug'] + '.html', p['name'] + ' | Suhas Beemineni', p['intro'], body, kind='case', ending=ending)
+    page('work.html', 'Work | Suhas Beemineni', 'Selected research and engineering projects.', parts.work(projects), kind='work')
     page('about.html', 'About | Suhas Beemineni', 'A student in California working on AI, robotics, and spacecraft simulation.', parts.about(), kind='about')
     page('contact.html', 'Contact | Suhas Beemineni', 'Get in touch with Suhas Beemineni.', parts.contact(), kind='contact', ending=parts.bottom())
     (ROOT / 'archive.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=work.html"><title>Work | Suhas Beemineni</title><link rel="canonical" href="' + BASE + 'work.html"><p><a href="work.html">View all work</a></p></html>')
-    resume(resume_data)
+    resume()
     for p in ['work/abstainbench.html', 'work/echo-field.html']:
         redirect(p)
     page('404.html', 'Page not found | Suhas Beemineni', 'Return to my portfolio.', f'<main id="main" class="not-found wrap"><h1>This page has moved.</h1><a href="{BASE}">Back to the portfolio ↗</a></main>')
