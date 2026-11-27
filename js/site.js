@@ -154,7 +154,7 @@
         .to(bottomCurve,{scaleY:0,duration:.85,ease:'power3.inOut'},at+.1);
     }
     const contentAt=covered?at+.14:0;
-    const primary=scope.querySelectorAll(home?'.hero-role,.location':'.page-hero,.contact-heading,.work-browser,.about-intro,.contact-layout');
+    const primary=scope.querySelectorAll(home?'.hero-role,.location':'.page-hero,.contact-heading,.work-directory,.about-intro,.contact-layout');
     entering.fromTo(primary,{y:home?110:fine.matches?140:70,opacity:1},{y:0,opacity:1,duration:1.3,stagger:.055,ease:'expo.out',clearProps:'transform,opacity'},contentAt)
       .fromTo(scope.querySelector('.site-header'),{y:-18,opacity:0},{y:0,opacity:1,duration:.8,ease:'power3.out',clearProps:'transform,opacity'},contentAt+.1);
     if(home){

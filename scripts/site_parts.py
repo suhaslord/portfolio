@@ -4,17 +4,13 @@ import html
 E = html.escape
 EMAIL = 'suhas.aug20@gmail.com'
 GITHUB = 'https://github.com/suhaslord'
-META = {
-    'ucsc': ('California', 'Student researcher', 'research'),
-    'lunar-navigation': ('California', 'Student researcher', 'research'),
-    'avl': ('California', 'Simulation contributor', 'research engineering'),
-    'seagulls': ('Remote', 'AI engineering & QA', 'engineering'),
-    'voyager': ('Remote', 'Open-source contributor', 'engineering'),
-    'network-recovery': ('California', 'Student researcher', 'research'),
-    'soft-robotics': ('Oklahoma / remote', 'Student researcher', 'research engineering'),
-    'nasa-cmr': ('Remote', 'Open-source contributor', 'engineering'),
-    'aviary': ('Remote', 'Open-source contributor', 'engineering'),
-    'cosmos': ('Remote', 'Open-source contributor', 'engineering'),
+CASE_ROLES = {
+    'ucsc': 'Student researcher',
+    'lunar-navigation': 'Student researcher',
+    'avl': 'Simulation contributor',
+    'seagulls': 'AI engineering & QA',
+    'network-recovery': 'Student researcher',
+    'soft-robotics': 'Student researcher',
 }
 
 
@@ -89,24 +85,6 @@ def previews(projects, prefix=''):
     return '<div class="work-preview" aria-hidden="true"><div class="preview-rail">' + ''.join(panes) + '</div></div><div class="work-preview-action" aria-hidden="true">View</div>'
 
 
-def project_row(p, i, archive=False):
-    location, _, group = project_meta(p)
-    preview = ' data-cursor-only="View"'
-    if not archive:
-        preview += f' data-groups="{group}"'
-        if p.get('image'):
-            preview = f' data-preview="{preview_source(p)}" data-preview-index="{i}" data-groups="{group}"'
-    return f'''<a class="work-row work-item" href="work/{p['slug']}.html" data-transition-title="{E(p['name'])}"{preview}>{thumb(p)}<h3>{E(p['name'])}</h3><span class="work-location">{location}</span><p>{E(p['type'])}</p><span class="work-year">2026</span></a>'''
-
-
-def table_head():
-    return '<div class="work-table-head" aria-hidden="true"><span>Project</span><span>Location</span><span>Work</span><span>Year</span></div>'
-
-
-def project_meta(project):
-    return META.get(project['slug'], ('Remote', project['role'], project.get('group', 'engineering')))
-
-
 def recent_work(projects, selected):
     by_slug = {project['slug']: project for project in projects}
     entries = []
@@ -117,14 +95,44 @@ def recent_work(projects, selected):
     return '<section class="recent-work wrap" aria-labelledby="recent-work-title"><h2 id="recent-work-title">Recent work</h2><ul>' + ''.join(entries) + '</ul></section>'
 
 
-def work(projects):
-    research = sum('research' in project_meta(p)[2] for p in projects)
-    engineering = sum('engineering' in project_meta(p)[2] for p in projects)
-    teaching = sum('teaching' in project_meta(p)[2] for p in projects)
-    filters = ''.join(f'<button type="button" class="filter-button liquid magnetic" data-work-filter="{key}" aria-pressed="{str(key == "all").lower()}">{fill(name + (f"<sup>{count}</sup>" if count else ""))}</button>' for key, name, count in [('all', 'All', 0), ('research', 'Research', research), ('engineering', 'Engineering', engineering), ('teaching', 'Teaching', teaching)])
-    list_icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4H22M2 9H22M2 14H22M2 19H22"/></svg>'
-    grid_icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2H9V9H2ZM15 2H22V9H15ZM2 15H9V22H2ZM15 15H22V22H15Z"/></svg>'
-    return f'''<main id="main" class="work-page"><header class="page-hero wrap"><h1 class="page-heading">Research &amp;<br>engineering.</h1><div class="work-controls"><div class="work-filters" role="group" aria-label="Filter projects">{filters}</div><div class="view-controls" role="group" aria-label="Project layout"><button type="button" class="view-button liquid magnetic" data-work-view="list" aria-label="List view" aria-pressed="true">{fill(list_icon)}</button><button type="button" class="view-button liquid magnetic" data-work-view="grid" aria-label="Grid view" aria-pressed="false">{fill(grid_icon)}</button></div></div></header><section class="work-browser wide-wrap" aria-label="Selected projects"><p class="sr-only" role="status" data-work-status>{len(projects)} projects</p>{table_head()}<div class="project-collection">{''.join(project_row(p, i) for i, p in enumerate(projects))}</div></section><div class="more-work wrap">{pill('about.html#recognition', 'Teaching & recognition', title='About')}</div></main>{previews(projects)}'''
+def work_case_link(project, featured=False):
+    title = E(project['name'])
+    href = f'work/{project["slug"]}.html'
+    description = E(project['intro']) if featured else E(project['type'])
+    kind = 'work-feature' if featured else 'work-entry'
+    image_class = 'work-feature-image' if featured else 'work-entry-image'
+    image = thumb(project, cls=image_class)
+    caption = f'<div class="work-case-copy"><h3>{title}</h3><p>{description}</p></div>'
+    return f'<a class="{kind}" href="{href}" data-transition-title="{title}">{image}{caption}{arrow(cls="work-link-arrow")}</a>'
+
+
+def work(sections, resume_sections):
+    jump_links = ''.join(f'<a href="#{section["id"]}">{E(section["title"])}</a>' for section in sections)
+    blocks = []
+    for section in sections:
+        identifier = section['id']
+        title = E(section['title'])
+        featured, *related = section['projects']
+        entries = [f'<li>{work_case_link(project)}</li>' for project in related]
+        resume_link = ''
+        if section.get('resume_section'):
+            group = resume_sections[section['resume_section']]
+            for item in group['entries']:
+                if item.get('url') == f'work/{featured["slug"]}.html':
+                    continue
+                entries.append(f'<li class="work-resume-entry"><h3>{E(item["name"])}</h3><p>{E(item["role"])}</p></li>')
+            resume_link = f'<a class="work-resume-link" href="resume.html#{group["id"]}" data-transition-title="Résumé">More on my résumé {arrow(cls="work-link-arrow")}</a>'
+        blocks.append(f"""<section class="work-category" aria-labelledby="{identifier}">
+<h2 id="{identifier}">{title}</h2>
+<div class="work-category-content">
+{work_case_link(featured, featured=True)}
+<div><ul class="work-category-list">{''.join(entries)}</ul>{resume_link}</div>
+</div>
+</section>""")
+    return f"""<main id="main" class="work-page">
+<header class="page-hero wrap"><h1 class="page-heading">Work.</h1><nav class="work-jump" aria-label="Work categories">{jump_links}</nav></header>
+<div class="work-directory wrap">{''.join(blocks)}</div>
+</main>"""
 
 
 def recognition(compact=False):
@@ -177,12 +185,20 @@ def contact():
     return f'''<main id="main" class="contact-page-main wrap"><header class="contact-heading"><h1 class="page-heading">Let’s start a<br>conversation.</h1><div class="contact-identity"><span class="contact-avatar" aria-hidden="true">{portrait()}</span>{arrow('up-right')}</div></header><div class="contact-layout"><form class="contact-form" action="mailto:{EMAIL}" method="get" data-contact-form>{''.join(rows)}<div class="contact-field"><span class="field-number" aria-hidden="true">05</span><label for="contact-message">Your message</label><textarea id="contact-message" name="message" rows="5" placeholder="Hi Suhas, ... *" required></textarea></div><div class="contact-send"><button class="circle-button liquid magnetic" type="submit" data-magnet=".45">{fill('Send email')}</button><p class="contact-form-note">Opens a draft in your email app.</p></div><p class="contact-form-status" role="status" data-contact-status></p><a class="contact-draft-link" data-contact-draft hidden>Open email draft ↗</a></form><aside class="contact-aside"><div><h2>Contact details</h2><a href="mailto:{EMAIL}">{EMAIL}</a></div><div><h2>Based in</h2><p>California, United States</p></div><div><h2>Links</h2><a href="{GITHUB}" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="resume.html" data-transition-title="Résumé">Résumé</a></div></aside></div></main>'''
 
 
-def case_ending(p, count, prefix='../'):
-    return f'''<section class="case-ending" data-footer-reveal><div class="contact-curve" aria-hidden="true"></div><div class="footer-content"><div class="wrap"><a class="next-case" href="{prefix}work/{p['slug']}.html" data-transition-title="{E(p['name'])}" data-cursor-only="Next case"><span class="next-label">Next case</span><span class="next-title">{E(p['name'])}</span>{thumb(p, prefix, 'next-case-image')}</a><div class="all-work-link">{pill(prefix + 'work.html', f'All work <sup>{count}</sup>', title='Work')}</div></div>{bottom(prefix)}</div></section><div class="cursor-badge" aria-hidden="true">Next case</div>'''
+def case_ending(section, next_project):
+    section_path = f'../work.html#{section["id"]}'
+    if next_project:
+        name = E(next_project['name'])
+        image = thumb(next_project, '../', 'next-case-image')
+        next_link = f'<a class="next-case" href="../work/{next_project["slug"]}.html" data-transition-title="{name}" data-cursor-only="Next case"><span class="next-label">Next case</span><span class="next-title">{name}</span>{image}</a>'
+    else:
+        title = E(section['title'])
+        next_link = f'<a class="next-case next-case-directory" href="{section_path}" data-transition-title="Work"><span class="next-label">Explore</span><span class="next-title">{title}</span></a>'
+    return f"""<section class="case-ending" data-footer-reveal><div class="contact-curve" aria-hidden="true"></div><div class="footer-content"><div class="wrap">{next_link}<div class="all-work-link">{pill('../work.html', 'All work', title='Work')}</div></div>{bottom('../')}</div></section><div class="cursor-badge" aria-hidden="true">Next case</div>"""
 
 
-def project(p, next_project, count):
-    _, role, _ = project_meta(p)
+def project(p, section, next_project):
+    role = CASE_ROLES.get(p['slug'], p['role'])
     credit = f' <a href="{p["credit_url"]}" target="_blank" rel="noopener noreferrer">Source ↗</a>' if p.get('credit_url') else ''
     kind = ' is-logo' if p.get('logo') else (' is-photo' if p.get('photo') else '')
     primary = p.get('links', [])
@@ -201,7 +217,7 @@ def project(p, next_project, count):
     if p.get('extra_image'):
         extra = f'<figure class="case-figure wide-wrap"><div class="case-image"><img src="../{p["extra_image"]}" alt="{E(p["extra_alt"])}" width="{p["extra_width"]}" height="{p["extra_height"]}" loading="lazy" decoding="async"></div></figure>'
     body = f'''<main id="main" class="case-page"><header class="page-hero case-heading wrap"><h1>{E(p['name'])}</h1><div class="case-meta"><p><span>Role</span>{E(role)}</p><p><span>Work</span>{E(p['type'])}</p><p><span>Year</span>2026</p></div></header>{image}<div class="case-content wrap"><dl class="case-facts">{facts}</dl><article class="case-body"><p class="case-lead">{E(p['intro'])}</p>{sections}{sources}</article></div>{extra}</main>'''
-    return body, case_ending(next_project, count)
+    return body, case_ending(section, next_project)
 
 
 def home_recognition(compact=False):

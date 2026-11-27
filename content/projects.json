@@ -394,7 +394,6 @@
           "url": "https://github.com/rishi-798/NASA_SPACE_APPS/pull/21"
         }
       ],
-      "group": "engineering",
       "image": "assets/results/horizon.webp",
       "image_width": 1440,
       "image_height": 900,
@@ -410,7 +409,6 @@
       "type": "Product engineering",
       "role": "Independent developer",
       "intro": "I built TennisRank for River Islands High School tennis so players can see where they stand and coaches can review results before official ranks change.",
-      "group": "engineering",
       "sections": [
         {
           "title": "Current team standings",
@@ -489,7 +487,6 @@
       "type": "Hackathon prototype",
       "role": "Project teammate",
       "intro": "A browser prototype that helps people find care resources and prepare questions for a visit.",
-      "group": "engineering",
       "sections": [
         {
           "title": "The prototype",
@@ -595,7 +592,6 @@
           "url": "https://github.com/AVSLab/basilisk/pull/1603"
         }
       ],
-      "group": "engineering",
       "image": "assets/results/basilisk-moving-cameras.webp",
       "image_width": 1440,
       "image_height": 900,
@@ -646,7 +642,6 @@
         }
       ],
       "links": [],
-      "group": "engineering",
       "image": "assets/results/motor-step-load.webp",
       "image_width": 1440,
       "image_height": 900,
@@ -691,7 +686,6 @@
         }
       ],
       "links": [],
-      "group": "teaching",
       "image": "assets/results/peer-python-exercise.webp",
       "image_width": 1440,
       "image_height": 900,
@@ -746,7 +740,6 @@
           "url": "https://aegisland-research-cockpit.vercel.app/prototype/"
         }
       ],
-      "group": "research engineering",
       "image": "assets/results/aegisland-cockpit.webp",
       "image_width": 1440,
       "image_height": 900,
@@ -791,7 +784,6 @@
         }
       ],
       "links": [],
-      "group": "research",
       "image": "assets/results/math-interlacing.webp",
       "image_width": 1440,
       "image_height": 900,
@@ -1068,5 +1060,51 @@
     "robotics-tooling",
     "lunar-navigation",
     "tennisrank"
+  ],
+  "work_sections": [
+    {
+      "id": "projects",
+      "title": "Projects",
+      "cases": [
+        "voyager",
+        "tennisrank",
+        "horizon",
+        "careroute",
+        "robotics-tooling",
+        "seagulls",
+        "cosmos",
+        "aviary",
+        "nasa-cmr"
+      ]
+    },
+    {
+      "id": "research",
+      "title": "Research",
+      "cases": [
+        "ucsc",
+        "lunar-navigation",
+        "avl",
+        "autonomy",
+        "soft-robotics",
+        "network-recovery"
+      ]
+    },
+    {
+      "id": "leadership-volunteering",
+      "title": "Leadership & Volunteering",
+      "cases": [
+        "peer-programming"
+      ],
+      "resume_section": "resume-community"
+    },
+    {
+      "id": "other",
+      "title": "Other",
+      "cases": [
+        "engineering-benchmarks",
+        "math-notes"
+      ],
+      "resume_section": "resume-recognition"
+    }
   ]
 }
