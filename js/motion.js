@@ -35,31 +35,6 @@
     };
     const home=scope.dataset.barbaNamespace==='home';
 
-    const hero=$('.hero'),heroPhoto=$('.hero-portrait-frame');
-    if(hero&&heroPhoto&&fine.matches){
-      const x=spring(0,170,26),y=spring(0,170,26),rx=spring(0,170,26),ry=spring(0,170,26);
-      let pointer={x:0,y:0},visible=true,settled=true;
-      gsap.set(heroPhoto,{rotation:-4,transformPerspective:1000});
-      const setX=gsap.quickSetter(heroPhoto,'x','px'),setY=gsap.quickSetter(heroPhoto,'y','px');
-      const setRX=gsap.quickSetter(heroPhoto,'rotationX','deg'),setRY=gsap.quickSetter(heroPhoto,'rotationY','deg');
-      const reset=()=>{pointer={x:0,y:0};settled=false;wakePhoto();};
-      on(hero,'pointermove',event=>{
-        if(event.pointerType==='touch')return;
-        pointer={x:clamp(event.clientX/innerWidth-.5,-.5,.5),y:clamp(event.clientY/innerHeight-.5,-.5,.5)};settled=false;wakePhoto();
-      });
-      on(hero,'pointerleave',reset);on(document,'keydown',reset);on(window,'blur',reset);
-      const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)reset();else if(!settled)wakePhoto();});observer.observe(hero);
-      const wakePhoto=driver(delta=>{
-        if(!visible||settled||document.hidden)return false;
-        const dt=Math.min(delta,64)/1000;
-        setX(x.step(pointer.x*14,dt));setY(y.step(pointer.y*10,dt));
-        setRX(rx.step(pointer.y*-5,dt));setRY(ry.step(pointer.x*5,dt));
-        settled=[x,y,rx,ry].every(axis=>axis.velocity===0);
-        return !settled;
-      });
-      cleanup(()=>observer.disconnect());
-    }
-
     if(home){
       // Keep entrances independent from hover transforms and off the JS frame loop.
       const entrances=new IntersectionObserver(entries=>{
@@ -69,7 +44,7 @@
           entrances.unobserve(entry.target);
         }
       },{rootMargin:'0px 0px -3% 0px'});
-      const targets=$$('.reveal,.work-section .work-row');
+      const targets=$$('.reveal,.work-section .work-row,.recent-work li');
       targets.forEach(item=>{
         if(item.matches('.reveal'))item.classList.add('is-visible');
         entrances.observe(item);
@@ -81,7 +56,7 @@
 
       const gallery=$('.evidence-gallery');
       $$('.evidence-track').forEach((track,index)=>{
-        if(fine.matches)gsap.fromTo(track,{x:index%2?'4vw':'-4vw'},{x:index%2?'-4vw':'4vw',ease:'none',scrollTrigger:{trigger:gallery,start:'top bottom',end:'bottom top',scrub:.28}});
+        if(fine.matches)gsap.fromTo(track,{x:index%2?'6vw':'-6vw'},{x:index%2?'-6vw':'6vw',ease:'none',scrollTrigger:{trigger:gallery,start:'top bottom',end:'bottom top',scrub:true}});
         const sequence=gsap.timeline({scrollTrigger:{trigger:track,start:'top 97%',toggleActions:'play none none none'}});
         track.querySelectorAll('.evidence-tile').forEach((tile,i)=>{
           sequence.from(tile.querySelector('.evidence-image'),{y:28,opacity:.75,duration:.86,ease:'power3.out'},i*.045)
@@ -119,16 +94,23 @@
     // only the hovered control and controls that are still returning to rest.
     if(fine.matches){
       const moving=new Set(),controls=[];
-      $$('.magnetic').forEach(element=>{
+      $$('.magnetic,.menu-toggle').forEach(element=>{
         let surface=element;
         if(element.closest('.menu-panel nav')){
           surface=document.createElement('span');surface.className='menu-link-text';
           while(element.firstChild)surface.append(element.firstChild);
           element.append(surface);
         }
-        const text=surface===element?(element.querySelector('.button-label')||element.querySelector('span:not(.brand-mark)')):null;
-        const state={element:surface,trigger:element,text,hovered:false,pointer:{x:0,y:0},x:spring(0,600,44),y:spring(0,600,44),tx:spring(0,460,38),ty:spring(0,460,38)};
-        state.setX=gsap.quickSetter(surface,'x','px');state.setY=gsap.quickSetter(surface,'y','px');
+        const text=surface===element&&!element.matches('.menu-toggle')?(element.querySelector('.button-label')||element.querySelector('span:not(.brand-mark)')):null;
+        const state={element:surface,trigger:element,text,hovered:false,pointer:{x:0,y:0},x:spring(0,460,35),y:spring(0,460,35),tx:spring(0,330,28),ty:spring(0,330,28)};
+        // The fixed menu's CSS scale starts at zero. Keep its translation independent.
+        if(element.matches('.menu-toggle')){
+          state.position=(x,y)=>{surface.style.translate=`${x}px ${y}px`;};
+          cleanup(()=>surface.style.removeProperty('translate'));
+        }else{
+          const setX=gsap.quickSetter(surface,'x','px'),setY=gsap.quickSetter(surface,'y','px');
+          state.position=(x,y)=>{setX(x);setY(y);};
+        }
         if(text){state.setTX=gsap.quickSetter(text,'x','px');state.setTY=gsap.quickSetter(text,'y','px');}
         const aim=event=>{
           if(event.pointerType==='touch')return;
@@ -142,7 +124,7 @@
         moving.forEach(state=>{
           state.hovered=false;
           [state.x,state.y,state.tx,state.ty].forEach(axis=>axis.snap(0));
-          state.setX(0);state.setY(0);state.setTX?.(0);state.setTY?.(0);
+          state.position(0,0);state.setTX?.(0);state.setTY?.(0);
         });
         moving.clear();
       };
@@ -155,12 +137,12 @@
             if(!state.trigger.matches(':hover'))state.hovered=false;
             else{
               const rect=state.trigger.getBoundingClientRect(),same=state.element===state.trigger;
-              const strength=state.trigger.dataset.magnet?Number(state.trigger.dataset.magnet)*rect.width:state.trigger.classList.contains('circle-button')?100:28;
+              const strength=state.trigger.dataset.magnet?Number(state.trigger.dataset.magnet)*rect.width:state.trigger.classList.contains('circle-button')?88:28;
               x=clamp((state.pointer.x-rect.left+(same?state.x.value:0))/rect.width-.5,-.5,.5)*strength;
               y=clamp((state.pointer.y-rect.top+(same?state.y.value:0))/rect.height-.5,-.5,.5)*strength;
             }
           }
-          state.setX(state.x.step(x,dt));state.setY(state.y.step(y,dt));
+          state.position(state.x.step(x,dt),state.y.step(y,dt));
           state.setTX?.(state.tx.step(x*.5,dt));state.setTY?.(state.ty.step(y*.5,dt));
           if([state.x,state.y,state.tx,state.ty].every(axis=>axis.velocity===0))moving.delete(state);
         });
@@ -180,11 +162,11 @@
     if(!fine.matches||!preview||!rail||!badge)return;
     const panes=[...rail.children];
     panes.forEach(item=>item.hidden=true);
-    gsap.set(preview,{xPercent:-50,yPercent:-50,scale:.9,autoAlpha:0,transformPerspective:1000});
-    gsap.set(badge,{xPercent:-50,yPercent:-50,scale:.85,autoAlpha:0});
+    gsap.set(preview,{xPercent:-50,yPercent:-50,scale:.18,autoAlpha:0,transformPerspective:1000});
+    gsap.set(badge,{xPercent:-50,yPercent:-50,scale:.3,autoAlpha:0});
     let active=null,pane=null,rendering=false,disposed=false,halfWidth=180,halfHeight=180;
     const pointer={x:0,y:0};
-    const photo={x:spring(),y:spring()},button={x:spring(0,600,44),y:spring(0,600,44)},angle=spring(0,180,25);
+    const photo={x:spring(0,265,31),y:spring(0,265,31)},button={x:spring(0,600,44),y:spring(0,600,44)},angle=spring(0,180,25);
     const measure=()=>{halfWidth=preview.offsetWidth/2;halfHeight=preview.offsetHeight/2;};
     measure();const resize=new ResizeObserver(measure);resize.observe(preview);cleanup(()=>resize.disconnect());
     const target=()=>({x:clamp(pointer.x,halfWidth+18,innerWidth-halfWidth-18),y:clamp(pointer.y,halfHeight+18,innerHeight-halfHeight-18)});
@@ -196,9 +178,9 @@
     const hide=({instant=false}={})=>{
       if(!active&&(!instant||!rendering))return;
       restore(active,instant);active=null;
-      if(instant){rendering=false;gsap.killTweensOf([preview,badge]);gsap.set(preview,{scale:.9,autoAlpha:0,rotation:0});gsap.set(badge,{scale:.85,autoAlpha:0});return;}
-      gsap.to(preview,{scale:.94,autoAlpha:0,duration:.28,ease:'power2.out',overwrite:'auto',onComplete:()=>{if(!active)rendering=false;}});
-      gsap.to(badge,{scale:.85,autoAlpha:0,duration:.22,ease:'power2.out',overwrite:'auto'});
+      if(instant){rendering=false;gsap.killTweensOf([preview,badge]);gsap.set(preview,{scale:.18,autoAlpha:0,rotation:0});gsap.set(badge,{scale:.3,autoAlpha:0});return;}
+      gsap.to(preview,{scale:.26,autoAlpha:0,duration:.33,ease:'power3.inOut',overwrite:'auto',onComplete:()=>{if(!active)rendering=false;}});
+      gsap.to(badge,{scale:.3,autoAlpha:0,duration:.22,ease:'power2.out',overwrite:'auto'});
     };
     const activate=row=>{
       if(!row||row.hidden||row.closest('.work-browser.is-grid')||!scope.contains(row)||!canPreview()){hide();return;}
@@ -209,7 +191,7 @@
         if(disposed||active!==row)return;
         if(!rendering){
           const next=target();photo.x.snap(next.x);photo.y.snap(next.y);button.x.snap(pointer.x);button.y.snap(pointer.y);angle.snap(0);
-          gsap.set(preview,{x:next.x,y:next.y,rotation:0,scale:.9});gsap.set(badge,{x:pointer.x,y:pointer.y});
+          gsap.set(preview,{x:next.x,y:next.y,rotation:0,scale:.18});gsap.set(badge,{x:pointer.x,y:pointer.y});
         }
         const nextPane=panes[index];
         if(nextPane!==pane){
@@ -217,21 +199,21 @@
           const direction=index>Number(preview.dataset.activePreview)?1:-1;
           pane=nextPane;pane.hidden=false;
           if(previous){
-            if(rendering)gsap.to(previous,{yPercent:-100*direction,duration:.38,ease:'power3.out',overwrite:true,onComplete:()=>{previous.hidden=true;}});
+            if(rendering)gsap.to(previous,{yPercent:-100*direction,duration:.56,ease:'power4.out',overwrite:true,onComplete:()=>{previous.hidden=true;}});
             else previous.hidden=true;
           }
-          gsap.fromTo(pane,{yPercent:rendering?100*direction:0},{yPercent:0,duration:rendering ? .38 : 0,ease:'power3.out',overwrite:true});
+          gsap.fromTo(pane,{yPercent:rendering?100*direction:0},{yPercent:0,duration:rendering ? .56 : 0,ease:'power4.out',overwrite:true});
         }
         rendering=true;wakePreview();preview.dataset.activePreview=String(index);
-        gsap.to(preview,{scale:1,autoAlpha:1,duration:.4,ease:'expo.out',overwrite:'auto'});
+        gsap.to(preview,{scale:1,autoAlpha:1,duration:.55,ease:'power4.out',overwrite:'auto'});
         gsap.to(badge,{scale:1,autoAlpha:1,duration:.4,ease:'power3.out',overwrite:'auto'});
       };
       const image=panes[index].querySelector('img');
       if(image&&!image.hasAttribute('src'))image.src=image.dataset.src;
       if(!image||image.complete&&image.naturalWidth)reveal();
       else image.decode().then(reveal).catch(()=>{if(!disposed&&active===row)hide();});
-      gsap.to(row.querySelector('h3'),{x:-25,duration:.39,ease:'power3.out',overwrite:'auto'});
-      gsap.to(row.querySelector('p'),{x:25,duration:.39,ease:'power3.out',overwrite:'auto'});
+      gsap.to(row.querySelector('h3'),{x:-23,duration:.53,ease:'power3.out',overwrite:'auto'});
+      gsap.to(row.querySelector('p'),{x:23,duration:.53,ease:'power3.out',overwrite:'auto'});
     };
     const point=event=>{
       if(event.pointerType==='touch'){hide({instant:true});return;}
@@ -249,7 +231,7 @@
       const dt=Math.min(delta,64)/1000,next=target();
       px(photo.x.step(next.x,dt));py(photo.y.step(next.y,dt));
       bx(button.x.step(pointer.x,dt));by(button.y.step(pointer.y,dt));
-      rotation(angle.step(clamp(photo.x.velocity*.004,-2.8,2.8),dt));
+      rotation(angle.step(clamp(photo.x.velocity*.0016,-1.45,1.45),dt));
       return [photo.x,photo.y,button.x,button.y,angle].some(axis=>axis.velocity!==0);
     });
     cleanup(()=>{disposed=true;rendering=false;gsap.killTweensOf(panes);});
