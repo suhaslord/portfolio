@@ -69,6 +69,8 @@ def resume():
             detail = '<ul>' + points + '</ul>' if points else ''
             link = '<a href="' + E(item['url']) + '">Details ↗</a>' if item.get('url') else ''
             date = '<span class="resume-date">' + E(item['date']) + '</span>' if item.get('date') else ''
+            if item.get('links'):
+                link = ' · '.join(f'<a href="{E(entry["url"])}">{E(entry["label"])} ↗</a>' for entry in item['links'])
             entries.append(f'<section class="resume-entry"><div class="resume-entry-title"><h3>{E(item["name"])}</h3>{date}</div><p class="resume-role">{E(item["role"])}</p>{detail}{link}</section>')
         sections.append(f'<section class="resume-group" id="{group["id"]}"><h2>{E(group["title"])}</h2>{"".join(entries)}</section>')
     jump_links = ''.join(f'<a href="#{s["id"]}">{E(s["title"])}</a>' for s in data['sections'])

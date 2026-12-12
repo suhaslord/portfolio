@@ -16,7 +16,7 @@
   // One scroll engine and one curtain survive every page change.
   function configureScroll(){
     lenis?.destroy();
-    lenis=canMove()&&fine.matches&&window.Lenis?new window.Lenis({lerp:.095,smoothWheel:true,syncTouch:false,anchors:false,prevent:node=>Boolean(node.closest?.('[data-lenis-prevent]'))}):null;
+    lenis=canMove()&&fine.matches&&window.Lenis?new window.Lenis({lerp:.15,smoothWheel:true,syncTouch:false,anchors:false,prevent:node=>Boolean(node.closest?.('[data-lenis-prevent]'))}):null;
     lenis?.on('scroll',()=>ST?.update());
     root.classList.toggle('motion-ready',canMove());
   }
@@ -135,7 +135,7 @@
       refreshFrame=requestAnimationFrame(()=>{refreshFrame=0;if(scope.isConnected){lenis?.resize();ST?.refresh();}});
     };
     cleanup(()=>cancelAnimationFrame(refreshFrame));
-    $$('img').filter(img=>!img.closest('.work-preview')&&!img.classList.contains('profile-photo')).forEach(img=>on(img,'load',refresh,{once:true}));document.fonts?.ready.then(refresh);
+    $$('img').filter(img=>!img.closest('.work-preview')&&!(img.hasAttribute('width')&&img.hasAttribute('height'))).forEach(img=>on(img,'load',refresh,{once:true}));document.fonts?.ready.then(refresh);
     return {scope,closeMenu,destroy(){controller.abort();disposers.forEach(fn=>fn());context?.revert();gsap?.killTweensOf(scope.querySelectorAll('*'));}};
   }
 

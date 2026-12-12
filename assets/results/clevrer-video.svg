@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" font-family="Arial, sans-serif">
+<title>Video question answering</title>
+<rect width="1000" height="650" fill="#f1f3f8"/>
+<text x="55" y="76" font-size="26" fill="#3954db" font-weight="700" text-anchor="start">CLEVRER   /   VALIDATION</text>
+<text x="53" y="153" font-size="58" fill="#15243d" font-weight="700" text-anchor="start">Video question answering</text>
+<text x="55" y="258" font-size="36" fill="#15243d" font-weight="400" text-anchor="start">FiLM baseline</text>
+<text x="945" y="258" font-size="41" fill="#15243d" font-weight="700" text-anchor="end">58.05%</text>
+<rect x="55" y="285" width="890" height="34" rx="6" fill="#d9dfeb"/>
+<rect x="55" y="285" width="516.6" height="34" rx="6" fill="#445673"/>
+<text x="55" y="408" font-size="36" fill="#15243d" font-weight="400" text-anchor="start">Object-aware model</text>
+<text x="945" y="408" font-size="41" fill="#15243d" font-weight="700" text-anchor="end">59.99%</text>
+<rect x="55" y="435" width="890" height="34" rx="6" fill="#d9dfeb"/>
+<rect x="55" y="435" width="533.9" height="34" rx="6" fill="#3954db"/>
+<text x="55" y="580" font-size="35" fill="#3954db" font-weight="700" text-anchor="start">+1.94 percentage points on 54,990 questions</text>
+</svg>

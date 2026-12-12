@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" font-family="Arial, sans-serif">
+<title>Flyby position error</title>
+<rect width="1000" height="650" fill="#111d33"/>
+<text x="55" y="76" font-size="26" fill="#83daca" font-weight="700" text-anchor="start">VOYAGER   /   FITTED TRAJECTORIES</text>
+<text x="53" y="153" font-size="58" fill="#f5f8ff" font-weight="700" text-anchor="start">Flyby position error</text>
+<text x="55" y="245" font-size="32" fill="#f5f8ff" font-weight="400" text-anchor="start">Saturn  /  V1</text>
+<rect x="302" y="219" width="401.2" height="28" rx="4" fill="#93acff"/>
+<text x="945" y="245" font-size="34" fill="#f5f8ff" font-weight="700" text-anchor="end">6.8 km</text>
+<text x="55" y="327" font-size="32" fill="#f5f8ff" font-weight="400" text-anchor="start">Saturn  /  V2</text>
+<rect x="302" y="301" width="477.9" height="28" rx="4" fill="#83daca"/>
+<text x="945" y="327" font-size="34" fill="#f5f8ff" font-weight="700" text-anchor="end">8.1 km</text>
+<text x="55" y="409" font-size="32" fill="#f5f8ff" font-weight="400" text-anchor="start">Uranus  /  V2</text>
+<rect x="302" y="383" width="147.5" height="28" rx="4" fill="#83daca"/>
+<text x="945" y="409" font-size="34" fill="#f5f8ff" font-weight="700" text-anchor="end">2.5 km</text>
+<text x="55" y="491" font-size="32" fill="#f5f8ff" font-weight="400" text-anchor="start">Neptune  /  V2</text>
+<rect x="302" y="465" width="47.2" height="28" rx="4" fill="#83daca"/>
+<text x="945" y="491" font-size="34" fill="#f5f8ff" font-weight="700" text-anchor="end">0.8 km</text>
+<text x="55" y="588" font-size="32" fill="#b9c7da" font-weight="400" text-anchor="start">Distance from SPICE at closest approach</text>
+</svg>

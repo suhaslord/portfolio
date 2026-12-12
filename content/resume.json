@@ -149,7 +149,7 @@
           "points": [
             "Merged trajectory-error telemetry and a heliocentric relative gravity correction.",
             "Compared two completed 144-step simulations against SPICE. Final position error in this case decreased from 28.179 km to 0.840 km.",
-            "In draft Jupiter flyby validation, moons and J2 reduced both probes’ closest-approach errors to under 8 km in Elodin RK4 across four runs."
+            "In draft Jupiter flyby validation, moons and J2 reduced both probes’ closest-approach errors to under 8 km in Elodin RK4 across eight runs."
           ],
           "url": "work/voyager.html"
         },
@@ -158,9 +158,32 @@
           "role": "Open-source contributor",
           "date": "2026",
           "points": [
-            "Merged a Nav2 launch fix in OpenAMRobot and two simulation contributions in Basilisk. Built a locally tested Project AirSim workspace prototype and opened a PX4 multi-SITL prerequisite check."
+            "Merged a Nav2 launch fix in OpenAMRobot and two simulation contributions in Basilisk. My Project AirSim update for Unreal Engine 5.7’s VS Code launch settings also merged."
           ],
           "url": "work/robotics-tooling.html"
+        },
+        {
+          "name": "Open-source contributions",
+          "role": "27 merged pull requests across 14 public repositories outside my account",
+          "date": "2026",
+          "points": [
+            "Added tests for edge cases in Podiom’s front matter parser and aligned OpenAlgo’s test instructions with its automated checks.",
+            "Clarified IMU integration uncertainty in GTSAM and controller rate inputs in gym-pybullet-drones."
+          ],
+          "links": [
+            {
+              "label": "Podiom tests",
+              "url": "https://github.com/Podiom/Podiom/pull/42"
+            },
+            {
+              "label": "OpenAlgo documentation",
+              "url": "https://github.com/marketcalls/openalgo/pull/1889"
+            },
+            {
+              "label": "All merged contributions",
+              "url": "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Asuhaslord+is%3Apublic+-user%3Asuhaslord"
+            }
+          ]
         },
         {
           "name": "Horizon",

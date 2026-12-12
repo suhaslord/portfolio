@@ -16,4 +16,6 @@ Student working on spacecraft simulation, robotics, AI evaluation, and software.
   https://suhas.select/work/horizon.html
 - AegisLand: archived landing-camera perception experiments and a browser prototype. Independent camera validation is pending.
   https://suhas.select/work/autonomy.html
+- Robotics & flight tooling: merged Project AirSim support for Unreal Engine 5.7 workspace launch settings.
+  https://suhas.select/work/robotics-tooling.html
 - Résumé: https://suhas.select/resume.html

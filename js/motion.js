@@ -184,10 +184,9 @@
     const preview=$('.work-preview'),rail=$('.preview-rail'),badge=$('.work-preview-action');
     if(!fine.matches||!preview||!rail||!badge)return;
     const images=[...rail.querySelectorAll('img')];
-    images.forEach(image=>{if(!image.getAttribute('src'))image.src=image.dataset.src;});
     gsap.set(preview,{xPercent:-50,yPercent:-50,scale:.9,autoAlpha:0,transformPerspective:1000});
     gsap.set(badge,{xPercent:-50,yPercent:-50,scale:.85,autoAlpha:0});
-    let active=null,known=false,dirty=false,rendering=false,disposed=false,halfWidth=180,halfHeight=180;
+    let resting=false,active=null,known=false,dirty=false,rendering=false,disposed=false,halfWidth=180,halfHeight=180;
     const pointer={x:0,y:0};
     const photo={x:spring(),y:spring()},button={x:spring(0,600,44),y:spring(0,600,44)},angle=spring(0,180,25);
     const measure=()=>{halfWidth=preview.offsetWidth/2;halfHeight=preview.offsetHeight/2;};
@@ -217,18 +216,19 @@
           gsap.set(preview,{x:next.x,y:next.y,rotation:0,scale:.9});gsap.set(badge,{x:pointer.x,y:pointer.y});
           gsap.set(rail,{yPercent:-100*index});
         }else gsap.to(rail,{yPercent:-100*index,duration:.7,ease:'expo.out',overwrite:'auto'});
-        rendering=true;preview.dataset.activePreview=String(index);
+        resting=false;rendering=true;preview.dataset.activePreview=String(index);
         gsap.to(preview,{scale:1,autoAlpha:1,duration:.65,ease:'expo.out',overwrite:'auto'});
         gsap.to(badge,{scale:1,autoAlpha:1,duration:.4,ease:'power3.out',overwrite:'auto'});
       };
       const image=images[index];
+      if(image&&!image.hasAttribute('src'))image.src=image.dataset.src;
       if(!image||image.complete&&image.naturalWidth)reveal();
       else image.decode().then(reveal).catch(()=>{if(!disposed&&active===row)hide();});
       gsap.to(row.querySelector('h3'),{x:-25,duration:.65,ease:'power3.out',overwrite:'auto'});
       gsap.to(row.querySelector('p'),{x:25,duration:.65,ease:'power3.out',overwrite:'auto'});
     };
     const sample=()=>{if(known)activate(document.elementFromPoint(pointer.x,pointer.y)?.closest('.work-row[data-preview]'));};
-    const request=()=>{dirty=true;};
+    const request=()=>{dirty=true;resting=false;};
     on(document,'pointermove',event=>{if(event.pointerType==='touch'){known=false;hide({instant:true});return;}known=true;pointer.x=event.clientX;pointer.y=event.clientY;request();});
     on(document,'pointerout',event=>{if(!event.relatedTarget){known=false;hide();}});
     on(document,'keydown',()=>{known=false;hide({instant:true});});
@@ -239,11 +239,12 @@
     const follow=(_time,delta)=>{
       if(document.hidden)return;
       if(dirty){dirty=false;sample();}
-      if(!rendering)return;
+      if(!rendering||resting)return;
       const dt=Math.min(delta,64)/1000,next=target();
       px(photo.x.step(next.x,dt));py(photo.y.step(next.y,dt));
       bx(button.x.step(pointer.x,dt));by(button.y.step(pointer.y,dt));
       rotation(angle.step(clamp(photo.x.velocity*.004,-2.8,2.8),dt));
+      resting=[photo.x,photo.y,button.x,button.y,angle].every(axis=>axis.velocity===0);
     };
     gsap.ticker.add(follow);
     cleanup(()=>{disposed=true;rendering=false;gsap.ticker.remove(follow);});

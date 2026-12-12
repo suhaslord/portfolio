@@ -149,7 +149,7 @@ def recognition(compact=False):
 def gallery(projects):
     by_slug = {p['slug']: p for p in projects}
     rows = []
-    for slugs in [('nasa-cmr', 'soft-robotics', 'network-recovery'), ('aviary', 'cosmos', 'voyager')]:
+    for slugs in [('horizon', 'ucsc', 'soft-robotics'), ('voyager', 'robotics-tooling', 'nasa-cmr')]:
         cells = []
         for slug in slugs:
             p = by_slug[slug]
