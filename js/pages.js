@@ -40,36 +40,43 @@ window.mountPortfolioPage=({scope,gsap,ST,reduce,fine,on,cleanup})=>{
       views.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.workView===(mobile.matches?'grid':view))));
       ST?.refresh();
     };
-    const update=(motion=true)=>{
+    const update=(motion=true,switchView=false)=>{
       window.dispatchEvent(new Event('work:change'));
       filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.workFilter===filter)));
-      change?.kill();gsap?.killTweensOf(items);
-      if(gsap)gsap.set([collection,...items],{clearProps:'transform,opacity'});
-      if(!canMove()||!motion){commit();return;}
-      commit();
-      const visible=items.filter(item=>!item.hidden);
-      change=gsap.fromTo(visible,{opacity:.45,y:12},{opacity:1,y:0,duration:.32,
-        stagger:{amount:.12},ease:'power3.out',clearProps:'transform,opacity'});
+      change?.kill();
+      if(gsap)gsap.set(browser,{clearProps:'transform,opacity'});
+      if(!canMove()||!motion||!switchView){commit();return;}
+      views.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.workView===view)));
+      change=gsap.timeline()
+        .to(browser,{opacity:0,duration:.26,ease:'power1.out'})
+        .call(commit)
+        .set(browser,{y:80})
+        .to(browser,{y:0,duration:.95,ease:'expo.out',clearProps:'transform'},.65)
+        .to(browser,{opacity:1,duration:.31,ease:'power1.in',clearProps:'opacity'},.65);
     };
     filters.forEach(button=>on(button,'click',event=>{if(filter===button.dataset.workFilter)return;filter=button.dataset.workFilter;update(event.detail!==0);}));
-    views.forEach(button=>on(button,'click',event=>{if(view===button.dataset.workView)return;view=button.dataset.workView;try{sessionStorage.setItem('portfolio:work-view',view);}catch{}update(event.detail!==0);}));
+    views.forEach(button=>on(button,'click',event=>{if(view===button.dataset.workView)return;view=button.dataset.workView;try{sessionStorage.setItem('portfolio:work-view',view);}catch{}update(event.detail!==0,true);}));
     on(mobile,'change',()=>update(false));
-    cleanup(()=>change?.kill());commit();
+    cleanup(()=>{
+      change?.kill();
+      if(gsap)gsap.set(browser,{clearProps:'transform,opacity'});
+    });
+    commit();
   }
 
   const badge=$('.cursor-badge');
   if(badge&&canMove()&&fine.matches){
-    gsap.set(badge,{xPercent:-50,yPercent:-50,scale:.85,autoAlpha:0});
+    gsap.set(badge,{xPercent:-50,yPercent:-50,scale:0,autoAlpha:0});
     const x=gsap.quickTo(badge,'x',{duration:.2,ease:'power3.out'}),y=gsap.quickTo(badge,'y',{duration:.2,ease:'power3.out'});
     let active;
-    const hide=({instant=false}={})=>{if(!active)return;active=null;if(instant){gsap.killTweensOf(badge);gsap.set(badge,{scale:.85,autoAlpha:0});return;}gsap.to(badge,{scale:.85,autoAlpha:0,duration:.22,ease:'power2.out',overwrite:'auto'});};
+    const hide=({instant=false}={})=>{if(!active)return;active=null;if(instant){gsap.killTweensOf(badge);gsap.set(badge,{scale:0,autoAlpha:0});return;}gsap.to(badge,{scale:0,autoAlpha:0,duration:.4,ease:'power2.in',overwrite:'auto'});};
     const track=event=>{
       const link=event.target.closest('[data-cursor-only],.work-browser.is-grid .work-item');
       if(!link||event.pointerType==='touch'){hide();return;}
       if(active!==link){
         if(!active)gsap.set(badge,{x:event.clientX,y:event.clientY});
         active=link;badge.textContent=link.dataset.cursorOnly||'View';
-        gsap.to(badge,{scale:1,autoAlpha:1,duration:.28,ease:'power3.out',overwrite:'auto'});
+        gsap.to(badge,{scale:1,autoAlpha:1,duration:.4,ease:'power3.out',overwrite:'auto'});
       }
       x(event.clientX);y(event.clientY);
     };

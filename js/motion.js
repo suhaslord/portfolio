@@ -171,25 +171,22 @@
     if(!fine.matches||!preview||!rail||!badge)return;
     const panes=[...rail.children];
     panes.forEach(item=>item.hidden=true);
-    gsap.set(preview,{xPercent:-50,yPercent:-50,scale:.18,autoAlpha:0,transformPerspective:1000});
-    gsap.set(badge,{xPercent:-50,yPercent:-50,scale:.3,autoAlpha:0});
-    let active=null,pane=null,rendering=false,disposed=false,halfWidth=180,halfHeight=180;
+    gsap.set(preview,{xPercent:-50,yPercent:-50,scale:0,autoAlpha:0,transformPerspective:1000});
+    gsap.set(badge,{xPercent:-50,yPercent:-50,scale:0,autoAlpha:0});
+    let active=null,pane=null,rendering=false,disposed=false;
     const pointer={x:0,y:0};
-    const photo={x:spring(0,265,31),y:spring(0,265,31)},button={x:spring(0,600,44),y:spring(0,600,44)},angle=spring(0,180,25);
-    const measure=()=>{halfWidth=preview.offsetWidth/2;halfHeight=preview.offsetHeight/2;};
-    measure();const resize=new ResizeObserver(measure);resize.observe(preview);cleanup(()=>resize.disconnect());
-    const target=()=>({x:clamp(pointer.x,halfWidth+18,innerWidth-halfWidth-18),y:clamp(pointer.y,halfHeight+18,innerHeight-halfHeight-18)});
+    const photo={x:0,y:0},button={x:0,y:0};
     const restore=(row,instant=false)=>{
       const text=row?.querySelectorAll('h3,p');if(!text)return;
       if(instant){gsap.killTweensOf(text,'x');gsap.set(text,{x:0});}
-      else gsap.to(text,{x:0,duration:.39,ease:'power3.out',overwrite:'auto'});
+      else gsap.to(text,{x:0,duration:.3,ease:'power2.inOut',overwrite:'auto'});
     };
     const hide=({instant=false}={})=>{
       if(!active&&(!instant||!rendering))return;
       restore(active,instant);active=null;
-      if(instant){rendering=false;gsap.killTweensOf([preview,badge]);gsap.set(preview,{scale:.18,autoAlpha:0,rotation:0});gsap.set(badge,{scale:.3,autoAlpha:0});return;}
-      gsap.to(preview,{scale:.26,autoAlpha:0,duration:.33,ease:'power3.inOut',overwrite:'auto',onComplete:()=>{if(!active)rendering=false;}});
-      gsap.to(badge,{scale:.3,autoAlpha:0,duration:.22,ease:'power2.out',overwrite:'auto'});
+      if(instant){rendering=false;gsap.killTweensOf([preview,badge]);gsap.set(preview,{scale:0,autoAlpha:0,rotation:0});gsap.set(badge,{scale:0,autoAlpha:0});return;}
+      gsap.to(preview,{scale:0,autoAlpha:0,duration:.4,ease:'power2.in',overwrite:'auto',onComplete:()=>{if(!active)rendering=false;}});
+      gsap.to(badge,{scale:0,autoAlpha:0,duration:.4,ease:'power2.in',overwrite:'auto'});
     };
     const activate=row=>{
       if(!row||row.hidden||row.closest('.work-browser.is-grid')||!scope.contains(row)||!canPreview()){hide();return;}
@@ -199,8 +196,8 @@
       const reveal=()=>{
         if(disposed||active!==row)return;
         if(!rendering){
-          const next=target();photo.x.snap(next.x);photo.y.snap(next.y);button.x.snap(pointer.x);button.y.snap(pointer.y);angle.snap(0);
-          gsap.set(preview,{x:next.x,y:next.y,rotation:0,scale:.18});gsap.set(badge,{x:pointer.x,y:pointer.y});
+          Object.assign(photo,pointer);Object.assign(button,pointer);
+          gsap.set(preview,{x:photo.x,y:photo.y,rotation:0,scale:0});gsap.set(badge,{x:pointer.x,y:pointer.y});
         }
         const nextPane=panes[index];
         if(nextPane!==pane){
@@ -214,15 +211,15 @@
           gsap.fromTo(pane,{yPercent:rendering?100*direction:0},{yPercent:0,duration:rendering ? .56 : 0,ease:'power4.out',overwrite:true});
         }
         rendering=true;wakePreview();preview.dataset.activePreview=String(index);
-        gsap.to(preview,{scale:1,autoAlpha:1,duration:.55,ease:'power4.out',overwrite:'auto'});
+        gsap.to(preview,{scale:1,autoAlpha:1,duration:.4,ease:'power2.out',overwrite:'auto'});
         gsap.to(badge,{scale:1,autoAlpha:1,duration:.4,ease:'power3.out',overwrite:'auto'});
       };
       const image=panes[index].querySelector('img');
       if(image&&!image.hasAttribute('src'))image.src=image.dataset.src;
       if(!image||image.complete&&image.naturalWidth)reveal();
       else image.decode().then(reveal).catch(()=>{if(!disposed&&active===row)hide();});
-      gsap.to(row.querySelector('h3'),{x:-23,duration:.53,ease:'power3.out',overwrite:'auto'});
-      gsap.to(row.querySelector('p'),{x:23,duration:.53,ease:'power3.out',overwrite:'auto'});
+      gsap.to(row.querySelector('h3'),{x:-19,duration:.3,ease:'power2.inOut',overwrite:'auto'});
+      gsap.to(row.querySelector('p'),{x:19,duration:.3,ease:'power2.inOut',overwrite:'auto'});
     };
     const point=event=>{
       if(event.pointerType==='touch'){hide({instant:true});return;}
@@ -234,15 +231,20 @@
     on(window,'scroll',()=>{if(active&&!active.matches(':hover'))hide();},{passive:true});
     on(scope,'pointerleave',hide);on(document,'keydown',()=>hide({instant:true}));
     on(window,'blur',hide);on(scope,'click',hide);on(window,'work:change',()=>hide({instant:true}));
-    const px=gsap.quickSetter(preview,'x','px'),py=gsap.quickSetter(preview,'y','px'),rotation=gsap.quickSetter(preview,'rotation','deg');
+    const px=gsap.quickSetter(preview,'x','px'),py=gsap.quickSetter(preview,'y','px');
     const bx=gsap.quickSetter(badge,'x','px'),by=gsap.quickSetter(badge,'y','px');
     const wakePreview=driver(delta=>{
       if(document.hidden||!rendering)return false;
-      const dt=Math.min(delta,64)/1000,next=target();
-      px(photo.x.step(next.x,dt));py(photo.y.step(next.y,dt));
-      bx(button.x.step(pointer.x,dt));by(button.y.step(pointer.y,dt));
-      rotation(angle.step(clamp(photo.x.velocity*.0016,-1.45,1.45),dt));
-      return [photo.x,photo.y,button.x,button.y,angle].some(axis=>axis.velocity!==0);
+      // The label catches the pointer before the larger image catches up.
+      const follow=(point,rate,setX,setY)=>{
+        const blend=1-Math.exp(-Math.min(delta,64)*rate/1000);
+        point.x+=(pointer.x-point.x)*blend;
+        point.y+=(pointer.y-point.y)*blend;
+        setX(point.x);setY(point.y);
+      };
+      follow(photo,5.3,px,py);
+      follow(button,10.5,bx,by);
+      return Math.abs(photo.x-pointer.x)+Math.abs(photo.y-pointer.y)>.1;
     });
     cleanup(()=>{disposed=true;rendering=false;gsap.killTweensOf(panes);});
   }
