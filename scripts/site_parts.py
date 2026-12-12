@@ -49,7 +49,7 @@ def navigation(prefix='', active='', label='Home'):
     top = ''.join(link(name, path, 'magnetic') for name, path in [('Work', 'work.html'), ('About', 'about.html'), ('Résumé', 'resume.html'), ('Contact', 'contact.html')])
     menu = ''.join(link(name, path, 'magnetic') for name, path in [('Home', 'index.html'), ('Work', 'work.html'), ('About', 'about.html'), ('Contact', 'contact.html')])
     return f'''<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><a class="brand magnetic" href="{prefix}index.html" data-transition-title="Home"><span class="brand-mark" aria-hidden="true">©</span><span class="brand-name"><span>Code by </span><span>Suhas</span><span>&nbsp;Beemineni</span></span></a><nav class="desktop-nav" aria-label="Primary">{top}</nav><button type="button" class="menu-top" aria-controls="menu-panel" aria-expanded="false">Menu</button></header>
+<header class="site-header"><a class="brand magnetic" href="{prefix}index.html" data-transition-title="Home"><span class="brand-mark" aria-hidden="true">©</span><span class="brand-name"><span>Code by </span><span>Suhas</span><span>&nbsp;Beemineni</span></span></a><button class="layout-return" data-layout-switch type="button" aria-label="Switch to classic layout">⇧ Classic</button><nav class="desktop-nav" aria-label="Primary">{top}</nav><button type="button" class="menu-top" aria-controls="menu-panel" aria-expanded="false">Menu</button></header>
 <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="menu-panel"><span></span><span></span></button>
 <div class="menu-scrim" aria-hidden="true"></div><aside class="menu-panel" id="menu-panel" role="dialog" aria-modal="true" aria-label="Navigation" aria-hidden="true" inert><div class="menu-curve" aria-hidden="true"></div><p class="menu-label">Navigation</p><nav>{menu}</nav><div class="menu-bottom"><span class="menu-label">Links</span>{link('Résumé', 'resume.html')}<a href="{GITHUB}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></aside>
 '''
@@ -57,6 +57,19 @@ def navigation(prefix='', active='', label='Home'):
 
 def transition(label='Hello'):
     return f'<div class="page-transition" aria-hidden="true"><div class="transition-curve transition-curve-top"></div><span class="transition-label" lang="en">{E(label)}</span><div class="transition-curve transition-curve-bottom"></div></div><p class="sr-only" aria-live="polite" data-page-announcement></p>'
+
+
+def layout_key(prefix):
+    return f'''<div class="layout-stage" id="layout" hidden>
+  <span class="layout-word" aria-hidden="true">SUHAS</span>
+  <button class="layout-key" type="button" data-layout-switch>
+    <span class="key-label">Switch to <span class="to-gallery">gallery</span><span class="to-classic">classic</span> {arrow('up-right', 'key-arrow')}</span>
+    <span class="key-model" aria-hidden="true">
+      <img src="{prefix}assets/layout/switch.webp" width="800" height="800" loading="lazy" decoding="async" alt="">
+      <img class="key-cap" src="{prefix}assets/layout/cap.webp" width="800" height="800" loading="lazy" decoding="async" alt="">
+    </span>
+  </button>
+</div>'''
 
 
 def bottom(prefix=''):

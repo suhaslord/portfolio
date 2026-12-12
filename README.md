@@ -26,4 +26,6 @@ On direct visits the curved curtain opens with a multilingual greeting on Home o
 
 Magnetic controls also use the shared spring model. A single tick advances only the hovered control and controls returning to rest. Text has its own lighter follow, quick re-entry keeps velocity, and keyboard or touch input clears the offsets immediately.
 
+The Shift key at the bottom of each portfolio page switches between Classic and Gallery without reloading. Gallery changes the hero, project presentation and interior layouts through `css/layout.css`. A Classic button at the top switches back. The layout and Work view preferences use session storage. Keyboard and reduced-motion changes skip the transition. The two transparent renders in `assets/layout/` keep the key press independent from the socket without a runtime 3D renderer.
+
 The supplied portrait is used on About and in the footer/contact avatars. The original PNG stays unchanged. The live site uses its smaller WebP export and CSS trims its surrounding border. The Work index and homepage use compressed previews where available, while case pages link to the full images. The photo has intrinsic dimensions and fixed presentation frames to avoid layout shifts.
