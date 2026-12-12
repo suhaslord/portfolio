@@ -17,11 +17,11 @@ window.mountPortfolioPage=({scope,gsap,ST,reduce,fine,on,cleanup})=>{
     let exit;gsap.set(fill,{y:0,yPercent:110});
     on(button,'pointerenter',()=>{
       if(!canMove()||!fine.matches)return;
-      exit?.kill();gsap.to(fill,{yPercent:0,duration:.55,ease:'power3.out',overwrite:'auto'});
+      exit?.kill();gsap.to(fill,{yPercent:0,duration:.36,ease:'power3.out',overwrite:'auto'});
     });
     on(button,'pointerleave',()=>{
       if(!canMove()||!fine.matches)return;
-      exit=gsap.to(fill,{yPercent:-110,duration:.45,ease:'power2.inOut',overwrite:'auto',onComplete:()=>gsap.set(fill,{yPercent:110})});
+      exit=gsap.to(fill,{yPercent:-110,duration:.29,ease:'power2.inOut',overwrite:'auto',onComplete:()=>gsap.set(fill,{yPercent:110})});
     });
     on(button,'focus',()=>{if(button.matches(':focus-visible')){exit?.kill();gsap.set(fill,{y:0,yPercent:0});}});
     on(button,'blur',()=>gsap.set(fill,{yPercent:110}));
@@ -46,10 +46,10 @@ window.mountPortfolioPage=({scope,gsap,ST,reduce,fine,on,cleanup})=>{
       change?.kill();gsap?.killTweensOf(items);
       if(gsap)gsap.set([collection,...items],{clearProps:'transform,opacity'});
       if(!canMove()||!motion){commit();return;}
-      change=gsap.to(collection,{opacity:0,y:-8,duration:.12,ease:'power2.in',overwrite:'auto',onComplete:()=>{
-        commit();gsap.set(collection,{opacity:1,y:0});
-        gsap.fromTo(items.filter(item=>!item.hidden),{opacity:0,y:22},{opacity:1,y:0,duration:.48,stagger:.025,ease:'power3.out',clearProps:'transform,opacity'});
-      }});
+      commit();
+      const visible=items.filter(item=>!item.hidden);
+      change=gsap.fromTo(visible,{opacity:.45,y:12},{opacity:1,y:0,duration:.32,
+        stagger:{amount:.12},ease:'power3.out',clearProps:'transform,opacity'});
     };
     filters.forEach(button=>on(button,'click',event=>{if(filter===button.dataset.workFilter)return;filter=button.dataset.workFilter;update(event.detail!==0);}));
     views.forEach(button=>on(button,'click',event=>{if(view===button.dataset.workView)return;view=button.dataset.workView;try{sessionStorage.setItem('portfolio:work-view',view);}catch{}update(event.detail!==0);}));
@@ -60,24 +60,22 @@ window.mountPortfolioPage=({scope,gsap,ST,reduce,fine,on,cleanup})=>{
   const badge=$('.cursor-badge');
   if(badge&&canMove()&&fine.matches){
     gsap.set(badge,{xPercent:-50,yPercent:-50,scale:.85,autoAlpha:0});
-    const x=gsap.quickTo(badge,'x',{duration:.35,ease:'power3.out'}),y=gsap.quickTo(badge,'y',{duration:.35,ease:'power3.out'});
-    let active,known=false,sampleNeeded=false,pointer={x:0,y:0};
+    const x=gsap.quickTo(badge,'x',{duration:.2,ease:'power3.out'}),y=gsap.quickTo(badge,'y',{duration:.2,ease:'power3.out'});
+    let active;
     const hide=({instant=false}={})=>{if(!active)return;active=null;if(instant){gsap.killTweensOf(badge);gsap.set(badge,{scale:.85,autoAlpha:0});return;}gsap.to(badge,{scale:.85,autoAlpha:0,duration:.22,ease:'power2.out',overwrite:'auto'});};
-    const sample=()=>{
-      if(!known)return;
-      const hovered=document.elementFromPoint(pointer.x,pointer.y);
-      const link=hovered?.closest('[data-cursor-only],.work-browser.is-grid .work-item');
-      if(!link||!scope.contains(link)||!canMove()||!fine.matches){hide();return;}
-      if(active!==link){const first=!active;active=link;badge.textContent=link.dataset.cursorOnly||'View';if(first)gsap.set(badge,{x:pointer.x,y:pointer.y});gsap.to(badge,{scale:1,autoAlpha:1,duration:.4,ease:'power3.out',overwrite:'auto'});}
-      x(pointer.x);y(pointer.y);
+    const track=event=>{
+      const link=event.target.closest('[data-cursor-only],.work-browser.is-grid .work-item');
+      if(!link||event.pointerType==='touch'){hide();return;}
+      if(active!==link){
+        if(!active)gsap.set(badge,{x:event.clientX,y:event.clientY});
+        active=link;badge.textContent=link.dataset.cursorOnly||'View';
+        gsap.to(badge,{scale:1,autoAlpha:1,duration:.28,ease:'power3.out',overwrite:'auto'});
+      }
+      x(event.clientX);y(event.clientY);
     };
-    const requestSample=()=>{sampleNeeded=true;};
-    on(document,'pointermove',event=>{if(event.pointerType==='touch'){known=false;hide();return;}known=true;pointer={x:event.clientX,y:event.clientY};requestSample();});
-    on(window,'scroll',requestSample,{passive:true});on(window,'blur',()=>{known=false;hide();});on(scope,'click',hide);on(window,'work:change',hide);
-    on(document,'keydown',()=>{known=false;hide({instant:true});});
-    on(document,'pointerout',event=>{if(!event.relatedTarget){known=false;hide();}});
-    const follow=()=>{if(sampleNeeded&&!document.hidden){sampleNeeded=false;sample();}};
-    gsap.ticker.add(follow);cleanup(()=>gsap.ticker.remove(follow));
+    on(scope,'pointerover',track);on(scope,'pointermove',track);
+    on(scope,'pointerleave',hide);on(window,'blur',hide);on(scope,'click',hide);on(window,'work:change',hide);
+    on(document,'keydown',()=>hide({instant:true}));
   }
 
   const clocks=$$('[data-local-time]');
