@@ -44,7 +44,7 @@
           entrances.unobserve(entry.target);
         }
       },{rootMargin:'0px 0px -3% 0px'});
-      const targets=$$('.reveal,.work-section .work-row,.recent-work li');
+      const targets=$$('.reveal,.work-section .work-row,.recent-work li,.evidence-track');
       targets.forEach(item=>{
         if(item.matches('.reveal'))item.classList.add('is-visible');
         entrances.observe(item);
@@ -54,16 +54,15 @@
         targets.forEach(item=>item.classList.remove('has-entered'));
       });
 
-      const gallery=$('.evidence-gallery');
-      $$('.evidence-track').forEach((track,index)=>{
-        if(fine.matches)gsap.fromTo(track,{x:index%2?'6vw':'-6vw'},{x:index%2?'-6vw':'6vw',ease:'none',scrollTrigger:{trigger:gallery,start:'top bottom',end:'bottom top',scrub:true}});
-        const sequence=gsap.timeline({scrollTrigger:{trigger:track,start:'top 97%',toggleActions:'play none none none'}});
-        track.querySelectorAll('.evidence-tile').forEach((tile,i)=>{
-          sequence.from(tile.querySelector('.evidence-image'),{y:28,opacity:.75,duration:.86,ease:'power3.out'},i*.045)
-            .from(tile.querySelector('img'),{scale:1.035,duration:.84,ease:'power3.out'},i*.045)
-            .from(tile.querySelector('.evidence-caption'),{y:12,opacity:.75,duration:1,ease:'power3.out'},i*.045+.04);
+      // Let the browser move both gallery rows on the scroll timeline where available.
+      if(fine.matches&&!CSS.supports('animation-timeline: view()')){
+        const gallery=$('.evidence-gallery');
+        $$('.evidence-track').forEach((track,index)=>{
+          const start=index%2?6:-6;
+          gsap.fromTo(track,{x:start+'vw'},{x:-start+'vw',ease:'none',
+            scrollTrigger:{trigger:gallery,start:'top bottom',end:'bottom top',scrub:true}});
         });
-      });
+      }
 
       const achievements=$('.achievement-grid');
       if(achievements){
