@@ -52,14 +52,16 @@ body{font-family:'DM Sans','Helvetica Neue',Helvetica,Arial,sans-serif;font-opti
 .location-label{display:block}
 .location-orb{position:absolute;right:6%;top:15%;width:28%;height:70%;background:none;border:0;overflow:visible}
 .location-globe{display:block;position:absolute;width:48%;height:48%;left:26%;top:26%;overflow:visible}
-.globe-sphere{transform-box:view-box;transform-origin:50% 50%;animation:globe-sway 5.4s cubic-bezier(.35,0,.65,1) -1.8s infinite;will-change:transform}
-.globe-wire{fill:none;stroke:#fff;stroke-width:1.4px;vector-effect:non-scaling-stroke}
-.globe-meridian{transform-box:view-box;transform-origin:50% 50%;animation:globe-meridian-turn 2.7s linear infinite;will-change:transform}
+/* Animate three small composited rings, leaving the outer globe stationary. */
+.globe-sphere,.globe-meridian{display:block;position:absolute;border:1.4px solid #fff;border-radius:50%}
+.globe-sphere{inset:3%;overflow:hidden;transform:rotate(-18deg)}
+.globe-sphere::before,.globe-sphere::after{content:'';position:absolute;left:-25%;width:150%}
+.globe-sphere::before{top:21%;height:58%;border:1.4px solid #fff;border-radius:50%}
+.globe-sphere::after{top:50%;border-top:1.4px solid #fff}
+.globe-meridian{inset:-1px;animation:globe-turn 2.7s linear infinite}
 .globe-meridian:nth-child(2){animation-delay:-.9s}
 .globe-meridian:nth-child(3){animation-delay:-1.8s}
-.hero.is-offscreen .globe-sphere,.hero.is-offscreen .globe-meridian{animation-play-state:paused}
-@keyframes globe-sway{0%,100%{transform:rotate(25deg)}50%{transform:rotate(-25deg)}}
-@keyframes globe-meridian-turn{0%,100%{transform:scaleX(1)}25%,75%{transform:scaleX(.7071)}50%{transform:scaleX(.001)}}
+@keyframes globe-turn{0%,100%{transform:scaleX(1)}25%,75%{transform:scaleX(.7071)}50%{transform:scaleX(.03)}}
 .hero-role{top:50svh;transform:translateY(-50%)}
 .hero-arrow{width:32px;height:32px;top:calc(-1 * clamp(105px,10.2vw,160px))}
 .hero-monogram{font-family:'DM Sans','Helvetica Neue',Arial,sans-serif;font-weight:300;letter-spacing:-.075em}
@@ -76,7 +78,7 @@ body{font-family:'DM Sans','Helvetica Neue',Helvetica,Arial,sans-serif;font-opti
 .transition-label:not(:empty)::before{content:'';width:.18em;height:.18em;border-radius:50%;background:currentColor;flex:none}
 .transition-label:empty{display:none}
 .transition-curve{transform-origin:center top}
-@media(max-width:767px){.location{width:190px;min-width:0;padding-left:24px;top:50svh;font-size:12px}.hero-arrow{width:27px;height:27px;top:-75px}.hero-role{font-size:clamp(18px,4.9vw,24px);line-height:1.4}.globe-wire{stroke-width:1.1px}}
+@media(max-width:767px){.location{width:190px;min-width:0;padding-left:24px;top:50svh;font-size:12px}.hero-arrow{width:27px;height:27px;top:-75px}.hero-role{font-size:clamp(18px,4.9vw,24px);line-height:1.4}.globe-meridian,.globe-sphere,.globe-sphere::before,.globe-sphere::after{border-width:1px}}
 @media(max-width:374px){.location{width:165px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.globe-sphere{animation:none;transform:rotate(-18deg);will-change:auto}.globe-meridian{animation:none;will-change:auto}.globe-meridian:nth-child(2){transform:scaleX(.72)}.globe-meridian:nth-child(3){transform:scaleX(.32)}}
 
@@ -551,11 +553,6 @@ html{scroll-behavior:auto}
 .page-home .evidence-caption>span:last-child{font-size:clamp(12px,.85vw,15px)}
 .page-home .achievement h3{font-size:clamp(15px,1.2vw,19px)}
 .page-home .achievement p{font-size:clamp(12px,.95vw,15px)}
-.globe-sphere{animation:none;transform:rotate(-18deg);will-change:auto}
-.globe-meridian{animation:globe-rotation 5.4s linear infinite}
-.globe-meridian:nth-child(2){animation-delay:-1.8s}
-.globe-meridian:nth-child(3){animation-delay:-3.6s}
-@keyframes globe-rotation{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
 @media(hover:hover) and (pointer:fine){
  .page-home .hero-scroll:hover .hero-scroll-icon svg{transform:translateY(3px)}
  .page-home .work-row:hover{color:#626469}
@@ -666,9 +663,15 @@ html{scroll-behavior:auto}
   .brand:hover .brand-name>span{transform:translateY(-100%)}
 }
 
-html.lenis,html.lenis body{height:auto}
-.lenis.lenis-smooth{scroll-behavior:auto!important}
-.lenis.lenis-stopped{overflow:clip}
+@supports (animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .hero{view-timeline-name:--hero}
+    .hero-portrait,.hero-arrow{animation:portrait-scroll linear both;animation-timeline:--hero;animation-range:exit 0% exit 100%}
+    .hero-arrow{animation-name:arrow-scroll;animation-range:contain 0% exit 100%}
+  }
+}
+@keyframes portrait-scroll{to{transform:translateY(18%)}}
+@keyframes arrow-scroll{to{rotate:90deg}}
 @media(min-width:768px) and (max-aspect-ratio:6/5){
   .page-home .hero{height:105svh;min-height:105svh}
   .page-home .hero-role,.page-home .location{top:59svh}

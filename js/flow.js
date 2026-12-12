@@ -7,36 +7,45 @@ window.mountPortfolioFlow = ({scope, gsap, ST, reduce, on, cleanup}) => {
   const moving = !reduce.matches;
 
   if (moving) {
-    $$('[data-flow-heading]').forEach(heading => {
-      gsap.from(heading.querySelectorAll('.flow-line>span'), {
-        yPercent:105, duration:.85, stagger:.055, ease:'power3.out', clearProps:'transform',
-        scrollTrigger:{trigger:heading, start:'top 95%', toggleActions:'play none none none'},
+    // One observer per page. Offscreen sections have no active timeline.
+    const running = new Set();
+    function lift(elements, distance, duration, stagger = 0, delay = 0, fade = true) {
+      elements.forEach((element, index) => {
+        const start = {transform:`translateY(${distance})`};
+        if (fade) start.opacity = 0;
+        const animation = element.animate([start, {transform:'translateY(0)', opacity:1}], {
+          duration, delay:delay + index * stagger, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards',
+        });
+        running.add(animation);
+        animation.onfinish = () => running.delete(animation);
       });
-    });
-    $$('.recognition-note,.discipline-grid article,.about-copy,.education-section>*,.section-heading:not([data-flow-heading]),.case-lead,[data-flow-item]').forEach(item => {
-      // The note owns its paragraph's entrance; nested groups must not move twice.
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (target.matches('[data-flow-heading]')) {
+          lift(target.querySelectorAll('.flow-line>span'), '105%', 850, 55, 0, false);
+        } else if (target.matches('.achievement')) {
+          lift(target.querySelectorAll('.achievement-value>span'), '105%', 800, 0, 0, false);
+          lift(target.querySelectorAll('h3,p'), '16px', 650, 35, 100);
+        } else if (target.matches('.experience-row,[data-flow-group]')) {
+          lift([...target.children], '24px', 700, 35);
+        } else if (target.matches('.case-image')) {
+          lift([target], '32px', 800, 0, 0, false);
+        } else {
+          lift([target], '26px', 700);
+        }
+      }
+    }, {rootMargin:'0px 0px 12px'});
+    $$('[data-flow-heading],.recognition-note,.discipline-grid article,.about-copy,.education-section>*,.section-heading,.case-lead,[data-flow-item],.achievement,.experience-row,[data-flow-group],.case-image').forEach(item => {
       if (item.matches('[data-flow-item]') && item.closest('.recognition-note')) return;
-      gsap.from(item, {
-        y:26, opacity:0, duration:.7, ease:'power3.out', clearProps:'transform,opacity',
-        scrollTrigger:{trigger:item, start:'top 96%', toggleActions:'play none none none'},
-      });
+      observer.observe(item);
     });
-    $$('.achievement').forEach(item => {
-      const timeline = gsap.timeline({scrollTrigger:{trigger:item, start:'top 95%', toggleActions:'play none none none'}});
-      timeline.from(item.querySelector('.achievement-value>span'), {yPercent:105,duration:.8,ease:'power3.out',clearProps:'transform'},0)
-        .from(item.querySelectorAll('h3,p'), {y:16,opacity:0,duration:.65,stagger:.035,ease:'power3.out',clearProps:'transform,opacity'},.1);
-    });
-    $$('.experience-row,[data-flow-group]').forEach(group => {
-      gsap.from(group.children, {
-        y:24, opacity:0, duration:.7, stagger:.035, ease:'power3.out', clearProps:'transform,opacity',
-        scrollTrigger:{trigger:group, start:'top 96%', toggleActions:'play none none none'},
-      });
-    });
-    $$('.case-image').forEach(image => {
-      gsap.from(image, {
-        y:32, duration:.8, ease:'power3.out', clearProps:'transform',
-        scrollTrigger:{trigger:image, start:'top 98%', toggleActions:'play none none none'},
-      });
+    cleanup(() => {
+      observer.disconnect();
+      running.forEach(animation => animation.cancel());
+      running.clear();
     });
     const gallery = $('.evidence-gallery');
     if (gallery) {

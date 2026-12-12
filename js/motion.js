@@ -114,10 +114,18 @@
         if(text){state.setTX=gsap.quickSetter(text,'x','px');state.setTY=gsap.quickSetter(text,'y','px');}
         const aim=event=>{
           if(event.pointerType==='touch')return;
+          if(!state.hovered){
+            const rect=element.getBoundingClientRect();
+            const same=surface===element;
+            state.cx=rect.left+rect.width/2-(same?state.x.value:0);
+            state.cy=rect.top+rect.height/2-(same?state.y.value:0);
+            state.width=Math.max(1,rect.width);state.height=Math.max(1,rect.height);
+            state.strength=element.dataset.magnet?Number(element.dataset.magnet)*rect.width:element.classList.contains('circle-button')?88:28;
+          }
           state.hovered=true;state.pointer.x=event.clientX;state.pointer.y=event.clientY;moving.add(state);wakeControls();
         };
-        on(element,'pointerenter',aim);on(element,'pointermove',aim);
-        on(element,'pointerleave',()=>{state.hovered=false;moving.add(state);wakeControls();});
+        on(element,'pointermove',aim);
+        on(element,'pointerleave',()=>{if(state.hovered){state.hovered=false;moving.add(state);wakeControls();}});
         controls.push(state);
       });
       const reset=()=>{
@@ -134,13 +142,8 @@
         moving.forEach(state=>{
           let x=0,y=0;
           if(state.hovered){
-            if(!state.trigger.matches(':hover'))state.hovered=false;
-            else{
-              const rect=state.trigger.getBoundingClientRect(),same=state.element===state.trigger;
-              const strength=state.trigger.dataset.magnet?Number(state.trigger.dataset.magnet)*rect.width:state.trigger.classList.contains('circle-button')?88:28;
-              x=clamp((state.pointer.x-rect.left+(same?state.x.value:0))/rect.width-.5,-.5,.5)*strength;
-              y=clamp((state.pointer.y-rect.top+(same?state.y.value:0))/rect.height-.5,-.5,.5)*strength;
-            }
+            x=clamp((state.pointer.x-state.cx)/state.width,-.5,.5)*state.strength;
+            y=clamp((state.pointer.y-state.cy)/state.height,-.5,.5)*state.strength;
           }
           state.position(state.x.step(x,dt),state.y.step(y,dt));
           state.setTX?.(state.tx.step(x*.5,dt));state.setTY?.(state.ty.step(y*.5,dt));
@@ -148,6 +151,13 @@
         });
         return moving.size>0;
       });
+      const release=()=>{
+        for(const state of controls){
+          if(!state.hovered)continue;
+          state.hovered=false;moving.add(state);wakeControls();
+        }
+      };
+      on(window,'scroll',release,{passive:true});on(window,'resize',release);
       on(document,'keydown',reset);on(window,'blur',reset);
       on(document,'pointerdown',event=>{if(event.pointerType==='touch')reset();});
       cleanup(()=>{
@@ -221,7 +231,8 @@
       activate(event.target.closest('.work-row[data-preview]'));
       if(rendering)wakePreview();
     };
-    on(scope,'pointerover',point);on(scope,'pointermove',point);
+    on(scope,'pointermove',point);
+    on(window,'scroll',()=>{if(active&&!active.matches(':hover'))hide();},{passive:true});
     on(scope,'pointerleave',hide);on(document,'keydown',()=>hide({instant:true}));
     on(window,'blur',hide);on(scope,'click',hide);on(window,'work:change',()=>hide({instant:true}));
     const px=gsap.quickSetter(preview,'x','px'),py=gsap.quickSetter(preview,'y','px'),rotation=gsap.quickSetter(preview,'rotation','deg');

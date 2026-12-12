@@ -30,8 +30,8 @@ def arrow(direction='up-right', cls=''):
     return f'<svg class="{cls}" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"><path d="{paths[direction]}" stroke="currentColor" stroke-width="2"></path></svg>'
 
 
-def globe(identifier='about'):
-    return f'''<svg class="location-globe" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><clipPath id="globe-window-{identifier}"><circle cx="50" cy="50" r="47"></circle></clipPath></defs><g class="globe-sphere"><circle class="globe-wire" cx="50" cy="50" r="47"></circle><g clip-path="url(#globe-window-{identifier})"><ellipse class="globe-wire globe-meridian" cx="50" cy="50" rx="47" ry="47"></ellipse><ellipse class="globe-wire globe-meridian" cx="50" cy="50" rx="47" ry="47"></ellipse><ellipse class="globe-wire globe-meridian" cx="50" cy="50" rx="47" ry="47"></ellipse><ellipse class="globe-wire" cx="50" cy="50" rx="75" ry="27.5"></ellipse><path class="globe-wire" d="M-25 50H125"></path></g></g></svg>'''
+def globe():
+    return '''<span class="location-globe" aria-hidden="true"><span class="globe-sphere"><span class="globe-meridian"></span><span class="globe-meridian"></span><span class="globe-meridian"></span></span></span>'''
 
 
 def fill(text):

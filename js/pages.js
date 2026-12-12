@@ -73,7 +73,7 @@ window.mountPortfolioPage=({scope,gsap,ST,reduce,fine,on,cleanup})=>{
       }
       x(event.clientX);y(event.clientY);
     };
-    on(scope,'pointerover',track);on(scope,'pointermove',track);
+    on(scope,'pointermove',track);on(window,'scroll',()=>{if(active&&!active.matches(':hover'))hide();},{passive:true});
     on(scope,'pointerleave',hide);on(window,'blur',hide);on(scope,'click',hide);on(window,'work:change',hide);
     on(document,'keydown',()=>hide({instant:true}));
   }
