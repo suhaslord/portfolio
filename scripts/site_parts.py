@@ -49,7 +49,7 @@ def navigation(prefix='', active='', label='Home'):
     top = ''.join(link(name, path, 'magnetic') for name, path in [('Work', 'work.html'), ('About', 'about.html'), ('Résumé', 'resume.html'), ('Contact', 'contact.html')])
     menu = ''.join(link(name, path, 'magnetic') for name, path in [('Home', 'index.html'), ('Work', 'work.html'), ('About', 'about.html'), ('Contact', 'contact.html')])
     return f'''<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><a class="brand magnetic" href="{prefix}index.html" data-transition-title="Home"><span class="brand-mark" aria-hidden="true">©</span><span class="brand-name"><span>Code by </span><span>Suhas</span><span>&nbsp;Beemineni</span></span></a>{theme_key(prefix)}<nav class="desktop-nav" aria-label="Primary">{top}</nav><button type="button" class="menu-top" aria-controls="menu-panel" aria-expanded="false">Menu</button></header>
+<header class="site-header"><a class="brand magnetic" href="{prefix}index.html" data-transition-title="Home"><span class="brand-mark" aria-hidden="true">©</span><span class="brand-name"><span>Code by </span><span>Suhas</span><span>&nbsp;Beemineni</span></span></a><nav class="desktop-nav" aria-label="Primary">{top}</nav><button type="button" class="menu-top" aria-controls="menu-panel" aria-expanded="false">Menu</button></header>
 <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="menu-panel"><span></span><span></span></button>
 <div class="menu-scrim" aria-hidden="true"></div><aside class="menu-panel" id="menu-panel" role="dialog" aria-modal="true" aria-label="Navigation" aria-hidden="true" inert><div class="menu-curve" aria-hidden="true"></div><p class="menu-label">Navigation</p><nav>{menu}</nav><div class="menu-bottom"><span class="menu-label">Links</span>{link('Résumé', 'resume.html')}<a href="{GITHUB}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></aside>
 '''
@@ -59,25 +59,12 @@ def transition(label='Hello'):
     return f'<div class="page-transition" aria-hidden="true"><div class="transition-curve transition-curve-top"></div><span class="transition-label" lang="en">{E(label)}</span><div class="transition-curve transition-curve-bottom"></div></div><p class="sr-only" aria-live="polite" data-page-announcement></p>'
 
 
-THEMES = ('classic', 'pixel', 'press', 'signal', 'notebook', 'studio')
-
-
-def theme_key(prefix):
-    marks = ''.join('<i></i>' for _ in THEMES)
-    return f'''<button type="button" class="theme-key" id="layout" aria-label="Change theme" data-themes="{' '.join(THEMES)}" data-assets="{prefix}assets/layout/" hidden>
-  <span class="key-model" aria-hidden="true">
-    <img src="{prefix}assets/layout/switch.webp" width="800" height="800" alt="">
-    <img class="key-cap" src="{prefix}assets/layout/cap.webp" width="800" height="800" alt="">
-  </span>
-  <span class="key-caption" aria-hidden="true">
-    <span class="key-label">Shift theme</span>
-    <span class="key-steps">{marks}</span>
-  </span>
-</button>'''
-
-
 def bottom(prefix=''):
-    return f'''<footer class="site-footer"><div class="footer-meta"><div><span class="footer-label">Version</span><span>2026 © Edition</span></div><div><span class="footer-label">Local time</span><time class="local-time" data-local-time>California</time></div></div><nav class="footer-links" aria-label="Footer links"><span class="footer-label">Links</span><div><a class="magnetic" href="{GITHUB}" target="_blank" rel="noopener noreferrer"><span>GitHub</span></a><a class="magnetic" href="{prefix}resume.html" data-transition-title="Résumé"><span>Résumé</span></a><a class="magnetic" href="{prefix}contact.html" data-transition-title="Contact"><span>Contact</span></a></div></nav></footer>'''
+    key = f'''<button type="button" class="footer-key" aria-label="Change keycap" data-assets="{prefix}assets/layout/" hidden>
+    <img src="{prefix}assets/layout/switch.webp" width="800" height="800" loading="lazy" alt="">
+    <img class="key-cap" src="{prefix}assets/layout/cap.webp" width="800" height="800" loading="lazy" alt="">
+  </button>'''
+    return f'''<footer class="site-footer"><div class="footer-meta"><div><span class="footer-label">Version</span><span>2026 © Edition</span></div><div><span class="footer-label">Local time</span><time class="local-time" data-local-time>California</time></div></div><nav class="footer-links" aria-label="Footer links"><span class="footer-label">Links</span><div><a class="magnetic" href="{GITHUB}" target="_blank" rel="noopener noreferrer"><span>GitHub</span></a><a class="magnetic" href="{prefix}resume.html" data-transition-title="Résumé"><span>Résumé</span></a><a class="magnetic" href="{prefix}contact.html" data-transition-title="Contact"><span>Contact</span></a></div></nav>{key}</footer>'''
 
 
 def portrait(prefix='', alt='', eager=False):
@@ -87,7 +74,7 @@ def portrait(prefix='', alt='', eager=False):
 
 
 def footer(prefix=''):
-    return f'''<section class="contact-section" id="contact" aria-labelledby="contact-title" data-footer-reveal><div class="contact-curve" aria-hidden="true"></div><div class="footer-content"><div class="contact-inner wrap"><h2 class="contact-title" id="contact-title"><span><span class="contact-avatar" aria-hidden="true">{portrait(prefix)}</span>Let’s work</span> <span>together.</span></h2>{arrow('down-left', 'contact-arrow')}<div class="contact-line"><div class="contact-cta-wrap"><a class="circle-button liquid magnetic" href="{prefix}contact.html" data-transition-title="Contact" data-magnet=".45">{fill('Get in touch')}</a></div><div class="contact-details">{pill('mailto:' + EMAIL, EMAIL)}{pill(GITHUB, 'GitHub ↗', 'target="_blank" rel="noopener noreferrer"')}</div></div></div>{bottom(prefix)}</div></section>'''
+    return f'''<section class="contact-section" id="contact" aria-labelledby="contact-title" data-footer-reveal><div class="contact-curve" aria-hidden="true"></div><div class="footer-content"><div class="contact-inner wrap"><h2 class="contact-title" id="contact-title"><span><span class="contact-avatar" aria-hidden="true">{portrait(prefix)}</span>Let’s work</span><span>together.</span></h2>{arrow('down-left', 'contact-arrow')}<div class="contact-line"><div class="contact-cta-wrap"><a class="circle-button liquid magnetic" href="{prefix}contact.html" data-transition-title="Contact" data-magnet=".45">{fill('Get in touch')}</a></div><div class="contact-details">{pill('mailto:' + EMAIL, EMAIL)}{pill(GITHUB, 'GitHub ↗', 'target="_blank" rel="noopener noreferrer"')}</div></div></div>{bottom(prefix)}</div></section>'''
 
 
 def preview_source(project):

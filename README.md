@@ -26,6 +26,4 @@ On direct visits the curved curtain opens with a multilingual greeting on Home o
 
 Magnetic controls also use the shared spring model. A single tick advances only the hovered control and controls returning to rest. Text has its own lighter follow, quick re-entry keeps velocity, and keyboard or touch input clears the offsets immediately.
 
-The header key cycles through Classic, Pixel, Press, Signal, Notebook and Studio. Shift-click steps back. With the key focused you can also use the left and right arrow keys. The design is saved locally and applied before first paint. Switching preserves the open page, Work filter and contact draft. Each design remembers its Work view for the session. Theme order lives in `scripts/site_parts.py`, startup in `scripts/build.py`, interaction in `js/site.js` and `js/pages.js`, and layouts in `css/layout.css`. See [artwork](assets/layout/README.md) and [typefaces](assets/fonts/README.md).
-
 The supplied portrait is used on About and in the footer/contact avatars. The original PNG stays unchanged. The live site uses its smaller WebP export and CSS trims its surrounding border. The Work index and homepage use compressed previews where available, while case pages link to the full images. The photo has intrinsic dimensions and fixed presentation frames to avoid layout shifts.

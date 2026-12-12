@@ -59,99 +59,41 @@
     else target.scrollIntoView({behavior});
   }
 
-  function mountThemeKey(scope,on,cleanup){
-    const key=scope.querySelector('.theme-key');
-    const names=key.dataset.themes.split(' ');
-    const label=key.querySelector('.key-label'),steps=key.querySelector('.key-steps').children;
+  function mountFooterKey(key,on,cleanup){
+    if(!key)return;
+    const styles=['classic','pixel','press','signal','notebook','studio'];
     const [socket,cap]=key.querySelectorAll('img');
-    const color=document.querySelector('meta[name="theme-color"]');
-    let index=Math.max(0,names.indexOf(root.dataset.theme));
-    let press,arrival,detail,refreshFrame;
-    const title=name=>name[0].toUpperCase()+name.slice(1);
-    const asset=(name,part)=>key.dataset.assets+(name==='classic'?part+'.webp':name+'-'+part+'.svg');
-
-    function reflect(){
-      const name=names[index],next=title(names[(index+1)%names.length]);
-      const current=title(name)+' theme, '+(index+1)+' of '+names.length;
-      key.setAttribute('aria-label',current+'. Switch to '+next);
-      key.title=current+' · Click for '+next+' · Shift-click to go back';
-      label.textContent=index?title(name):'Shift theme';
-      Array.from(steps).forEach((mark,i)=>mark.classList.toggle('active',index===i));
-      socket.src=asset(name,'switch');
-      cap.src=asset(name,'cap');
-      color.content=index?getComputedStyle(root).getPropertyValue('--paper').trim():scope.dataset.themeColor;
+    let index=0,press;
+    try{index=Math.max(0,styles.indexOf(localStorage.getItem('portfolio:keycap')));}catch{}
+    function render(){
+      const name=styles[index];
+      const asset=part=>key.dataset.assets+(index?name+'-'+part+'.svg':part+'.webp');
+      socket.src=asset('switch');
+      cap.src=asset('cap');
+      key.setAttribute('aria-label','Change keycap, currently '+name+', '+(index+1)+' of '+styles.length);
     }
-
-    // Warm only the next choice, after the visitor shows interest.
-    function prepare(direction=1){
-      if(navigator.connection?.saveData)return;
-      const name=names[(index+direction+names.length)%names.length];
-      const files=[asset(name,'switch'),asset(name,'cap')];
-      const fonts={pixel:['Pixel','Plex'],press:['Press'],signal:['Space','Plex'],notebook:['Note'],studio:['Studio','Space']};
-      for(const family of fonts[name]||[])document.fonts?.load('16px '+family).catch(()=>{});
-      if(scope.querySelector('.hero')){
-        const artwork={pixel:['avatar','pixel-hills'],signal:['orbit'],notebook:['satellite']};
-        for(const file of artwork[name]||[])files.push(key.dataset.assets+file+'.svg');
-      }
-      for(const src of files){
-        const image=new Image();
-        image.fetchPriority='low';
-        image.src=src;
-        image.decode().catch(()=>{});
-      }
-    }
-
-    function cycle(direction,animate){
-      if(changing)return;
-      arrival?.cancel();detail?.cancel();
+    function cycle(direction){
+      index=(index+direction+styles.length)%styles.length;
+      render();
+      try{localStorage.setItem('portfolio:keycap',styles[index]);}catch{}
       press?.cancel();
-      if(animate&&canMove()){
+      if(!reduce.matches){
         press=cap.animate([
           {transform:'translateY(12%)'},
           {transform:'translateY(-3%)',offset:.55},
           {transform:'translateY(0)'}
         ],{duration:195,easing:'cubic-bezier(.22,.75,.28,1)'});
       }
-      index=(index+direction+names.length)%names.length;
-      if(index)root.dataset.theme=names[index];else delete root.dataset.theme;
-      try{localStorage.setItem('portfolio:theme',names[index]);}catch{}
-      reflect();
-      scope.dispatchEvent(new Event('themechange'));
-      if(animate&&canMove()){
-        const target=scope.querySelector(index?'h1':'.name-marquee,h1:not(.hero-title)');
-        if(target){
-          const moves={pixel:'0 12px',press:'0 -10px',signal:'-14px 0',notebook:'0 16px',studio:'22px 0'};
-          arrival=target.animate([{translate:moves[names[index]]||'0 8px',opacity:.72},{translate:'0 0',opacity:1}],
-            {duration:index===1?165:245,easing:index===1?'steps(4,end)':'cubic-bezier(.16,1,.3,1)'});
-        }
-        const art=scope.querySelector('.hero-portrait');
-        if(art&&index){
-          const pose={pixel:'scale(.92)',press:'translateY(10px)',signal:'rotate(-14deg)',notebook:'rotate(5deg)',studio:'translateX(18px)'};
-          detail=art.animate([{transform:pose[names[index]],opacity:.7},{transform:'none',opacity:1}],
-            {duration:310,easing:'cubic-bezier(.18,.85,.25,1)'});
-        }
-      }
-      cancelAnimationFrame(refreshFrame);
-      refreshFrame=requestAnimationFrame(()=>{
-        ST?.refresh();
-        if(document.fonts?.status==='loading')document.fonts.ready.then(()=>{
-          if(scope.isConnected)ST?.refresh();
-        });
-      });
-      prepare(direction);
     }
-
-    reflect();
+    render();
     key.hidden=false;
-    on(key,'pointerenter',()=>prepare(),{once:true});
-    on(key,'focus',()=>{if(key.matches(':focus-visible'))prepare();},{once:true});
-    on(key,'click',event=>cycle(event.shiftKey?-1:1,event.detail>0));
+    on(key,'click',event=>cycle(event.shiftKey?-1:1));
     on(key,'keydown',event=>{
       if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
       event.preventDefault();
-      cycle(event.key==='ArrowLeft'?-1:1,false);
+      cycle(event.key==='ArrowLeft'?-1:1);
     });
-    cleanup(()=>{press?.cancel();arrival?.cancel();detail?.cancel();cancelAnimationFrame(refreshFrame);});
+    cleanup(()=>press?.cancel());
   }
 
   function mount(scope){
@@ -183,9 +125,9 @@
     }
     let closeMenu=()=>{};
     const setup=()=>{
+      mountFooterKey($('.footer-key'),on,cleanup);
       const toggle=$('.menu-toggle'),menuTop=$('.menu-top'),panel=$('.menu-panel'),scrim=$('.menu-scrim'),curve=$('.menu-curve');
       const background=$$('.site-header,#main,[data-footer-reveal],.site-footer');
-      mountThemeKey(scope,on,cleanup);
       let menuOpen=false,menuMotion,returnFocus;
       const menuLinks=panel?.querySelectorAll('nav a');
       // Cubic-bezier(.7,0,.2,1), sampled in time rather than curve parameter.
@@ -258,17 +200,13 @@
           onUpdate:()=>crawl.updatePlaybackRate(rate.value)});
         on(window,'scroll',()=>{
           const dy=scrollY-lastY;lastY=scrollY;
-          if(!visible||root.dataset.theme||!dy||direction===Math.sign(dy))return;
+          if(!visible||!dy||direction===Math.sign(dy))return;
           direction=Math.sign(dy);
           follow(direction);
         },{passive:true});
-        const syncCrawl=()=>{
-          if(visible&&!root.dataset.theme)crawl.play();else crawl.pause();
-        };
-        on(scope,'themechange',syncCrawl);
         const observer=new IntersectionObserver(([entry])=>{
           visible=entry.isIntersecting;
-          syncCrawl();
+          if(visible)crawl.play();else crawl.pause();
         });
         observer.observe(hero);
         cleanup(()=>{observer.disconnect();follow.tween.kill();crawl.cancel();});
@@ -303,7 +241,7 @@
       }else $$('.reveal').forEach(el=>el.classList.add('is-visible'));
 
       window.mountPortfolioFlow?.({scope,gsap,ST,reduce,fine,on,cleanup});
-      window.PortfolioMotion?.mount({scope,gsap,ST,reduce,fine,on,cleanup,canPreview:()=>!changing&&!(hero&&root.dataset.theme)});
+      window.PortfolioMotion?.mount({scope,gsap,ST,reduce,fine,on,cleanup,canPreview:()=>!changing});
       window.mountPortfolioPage?.({scope,gsap,ST,reduce,fine,on,cleanup});
     };
     let context;
@@ -362,9 +300,7 @@
       const nodes=scope.querySelectorAll(selector);
       if(nodes.length)entering.from(nodes,{y:'+=50vh',duration:1.46,ease:'expo.out',clearProps:'transform'},at);
     };
-    if(home&&root.dataset.theme){
-      lift('.hero-title,.hero-portrait',exit+.11);
-    }else if(home){
+    if(home){
       lift('.hero-portrait-motion',exit+.08);
       lift('.hero-role,.location',exit+.27);
       lift('.name-marquee',exit+.34);

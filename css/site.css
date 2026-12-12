@@ -773,3 +773,28 @@ html{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){.name-drift{transform:none}}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-stopped{overflow:clip}
+
+/* The footer key only changes its own artwork. */
+.footer-key:not([hidden]){
+  display:grid;align-self:center;width:clamp(72px,6.5vw,98px);padding:0;
+  border:0;background:none;cursor:pointer;user-select:none;touch-action:manipulation;
+}
+.footer-key img{grid-area:1/1;width:100%;height:auto;pointer-events:none}
+.footer-key:focus-visible{outline:2px solid currentColor;outline-offset:4px;color:inherit}
+@media screen and (min-width:768px){
+  .site-footer{display:grid;grid-template-columns:1fr auto 1fr}
+  .site-footer .footer-links{justify-self:end}
+  .footer-key{grid-area:1/2}
+}
+@media screen and (max-width:767px){
+  .footer-key{order:-1}
+}
+@media(prefers-reduced-motion:no-preference){
+  .footer-key{transition:transform .22s var(--ease)}
+  .footer-key .key-cap{transition:transform .18s cubic-bezier(.24,1.55,.42,1)}
+  .footer-key:active .key-cap{transform:translateY(11%);transition-duration:45ms}
+  @media(hover:hover){
+    .footer-key:hover{transform:translateY(-3%) rotate(-5deg)}
+    .footer-key:hover:not(:active) .key-cap{transform:translateY(-4%)}
+  }
+}
