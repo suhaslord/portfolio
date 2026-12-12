@@ -59,17 +59,20 @@ def transition(label='Hello'):
     return f'<div class="page-transition" aria-hidden="true"><div class="transition-curve transition-curve-top"></div><span class="transition-label" lang="en">{E(label)}</span><div class="transition-curve transition-curve-bottom"></div></div><p class="sr-only" aria-live="polite" data-page-announcement></p>'
 
 
+THEMES = ('classic', 'eclipse', 'aurora', 'afterglow', 'canopy', 'abyss')
+
+
 def theme_key(prefix):
-    return f'''<button type="button" class="theme-key" id="layout" aria-label="Eclipse theme" aria-pressed="false" hidden>
+    marks = ''.join('<i></i>' for _ in THEMES)
+    return f'''<button type="button" class="theme-key" id="layout" aria-label="Change theme" data-themes="{' '.join(THEMES)}" data-assets="{prefix}assets/layout/" hidden>
   <span class="key-model" aria-hidden="true">
     <img src="{prefix}assets/layout/switch.webp" width="800" height="800" alt="">
-    <img class="key-eclipse" src="{prefix}assets/layout/eclipse-switch.webp" width="512" height="512" alt="">
-    <span class="key-cap">
-      <img src="{prefix}assets/layout/cap.webp" width="800" height="800" alt="">
-      <img class="key-eclipse" src="{prefix}assets/layout/eclipse-cap.webp" width="512" height="512" alt="">
-    </span>
+    <img class="key-cap" src="{prefix}assets/layout/cap.webp" width="800" height="800" alt="">
   </span>
-  <span class="key-label" aria-hidden="true">Shift theme</span>
+  <span class="key-caption" aria-hidden="true">
+    <span class="key-label">Shift theme</span>
+    <span class="key-steps">{marks}</span>
+  </span>
 </button>'''
 
 

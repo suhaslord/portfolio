@@ -59,6 +59,83 @@
     else target.scrollIntoView({behavior});
   }
 
+  function mountThemeKey(scope,on,cleanup){
+    const key=scope.querySelector('.theme-key');
+    const names=key.dataset.themes.split(' ');
+    const label=key.querySelector('.key-label'),steps=key.querySelector('.key-steps').children;
+    const [socket,cap]=key.querySelectorAll('img');
+    const color=document.querySelector('meta[name="theme-color"]');
+    const hero=scope.querySelector('.hero');
+    let index=Math.max(0,names.indexOf(root.dataset.theme));
+    let press,previous;
+    const title=name=>name[0].toUpperCase()+name.slice(1);
+    const assets=name=>key.dataset.assets+(name==='classic'?'':name+'-');
+
+    function reflect(){
+      const name=names[index],next=title(names[(index+1)%names.length]);
+      const current=title(name)+' theme, '+(index+1)+' of '+names.length;
+      key.setAttribute('aria-label',current+'. Switch to '+next);
+      key.title=current+' · Click for '+next+' · Shift-click to go back';
+      label.textContent=index?title(name):'Shift theme';
+      Array.from(steps).forEach((mark,i)=>mark.classList.toggle('active',index===i));
+      socket.src=assets(name)+'switch.webp';
+      cap.src=assets(name)+'cap.webp';
+      color.content=index?getComputedStyle(root).getPropertyValue('--paper').trim():scope.dataset.themeColor;
+    }
+
+    // Warm only the next choice, after the visitor shows interest.
+    function prepare(direction=1){
+      if(navigator.connection?.saveData)return;
+      const name=names[(index+direction+names.length)%names.length];
+      const files=[assets(name)+'switch.webp',assets(name)+'cap.webp'];
+      if(name!=='classic'&&name!=='eclipse')files.push(key.dataset.assets+name+'.webp');
+      for(const src of files){
+        const image=new Image();
+        image.fetchPriority='low';
+        image.src=src;
+        image.decode().catch(()=>{});
+      }
+    }
+
+    function cycle(direction,animate){
+      if(changing)return;
+      previous?.remove();
+      press?.cancel();
+      if(animate&&canMove()){
+        press=cap.animate([
+          {transform:'translateY(12%)'},
+          {transform:'translateY(-3%)',offset:.55},
+          {transform:'translateY(0)'}
+        ],{duration:195,easing:'cubic-bezier(.22,.75,.28,1)'});
+        // Fade only the outgoing scenery. The portrait and marquee keep their clocks.
+        const surface=hero||scope;
+        const layer=document.createElement('div');
+        layer.className='theme-outgoing';
+        layer.style.background=getComputedStyle(surface,hero?'::after':'::before').background;
+        surface.prepend(layer);
+        previous=layer;
+        layer.animate([{opacity:1,transform:'none'},{opacity:0,transform:hero?'scale(1.04)':'none'}],
+          {duration:260,easing:'cubic-bezier(.33,0,.18,1)',fill:'forwards'}).onfinish=()=>layer.remove();
+      }
+      index=(index+direction+names.length)%names.length;
+      if(index)root.dataset.theme=names[index];else delete root.dataset.theme;
+      try{localStorage.setItem('portfolio:theme',names[index]);}catch{}
+      reflect();
+      prepare(direction);
+    }
+
+    reflect();
+    key.hidden=false;
+    on(key,'pointerenter',()=>prepare(),{once:true});
+    on(key,'click',event=>cycle(event.shiftKey?-1:1,event.detail>0));
+    on(key,'keydown',event=>{
+      if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+      event.preventDefault();
+      cycle(event.key==='ArrowLeft'?-1:1,false);
+    });
+    cleanup(()=>{press?.cancel();previous?.remove();});
+  }
+
   function mount(scope){
     const controller=new AbortController(),disposers=[];
     const $=s=>scope.querySelector(s), $$=s=>[...scope.querySelectorAll(s)];
@@ -90,31 +167,7 @@
     const setup=()=>{
       const toggle=$('.menu-toggle'),menuTop=$('.menu-top'),panel=$('.menu-panel'),scrim=$('.menu-scrim'),curve=$('.menu-curve');
       const background=$$('.site-header,#main,[data-footer-reveal],.site-footer');
-      const key=$('.theme-key');
-      const themeColor=document.querySelector('meta[name="theme-color"]');
-      const reflectTheme=()=>{
-        const eclipse=root.dataset.theme==='eclipse';
-        key.setAttribute('aria-pressed',String(eclipse));
-        key.title=eclipse?'Switch to Classic':'Switch to Eclipse';
-        themeColor.content=eclipse?'#101421':scope.dataset.themeColor;
-      };
-      key.hidden=false;
-      reflectTheme();
-      on(key,'click',event=>{
-        if(changing)return;
-        const eclipse=root.dataset.theme!=='eclipse';
-        if(eclipse)root.dataset.theme='eclipse';
-        else delete root.dataset.theme;
-        try{localStorage.setItem('portfolio:theme',eclipse?'eclipse':'classic');}catch{}
-        reflectTheme();
-        if(canMove()&&event.detail){
-          key.querySelector('.key-cap').animate([
-            {transform:'translateY(11%)'},
-            {transform:'translateY(-2%)',offset:.65},
-            {transform:'translateY(0)'}
-          ],{duration:300,easing:'cubic-bezier(.2,.75,.4,1)'});
-        }
-      });
+      mountThemeKey(scope,on,cleanup);
       let menuOpen=false,menuMotion,returnFocus;
       const menuLinks=panel?.querySelectorAll('nav a');
       // Cubic-bezier(.7,0,.2,1), sampled in time rather than curve parameter.

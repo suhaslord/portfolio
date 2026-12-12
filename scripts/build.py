@@ -34,9 +34,10 @@ def page(path, title, description, body, home=False, kind='', ending=None):
     # Apply the saved palette before paint, including on direct case-study visits.
     opening = '''<script>
 try {
-  if (localStorage.getItem('portfolio:theme') === 'eclipse') document.documentElement.dataset.theme = 'eclipse';
+  const theme = localStorage.getItem('portfolio:theme');
+  if (THEME_NAMES.includes(theme)) document.documentElement.dataset.theme = theme;
 } catch {}
-</script>'''
+</script>'''.replace('THEME_NAMES', json.dumps(parts.THEMES[1:]))
     if kind:
         opening += '''<script>
 if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
