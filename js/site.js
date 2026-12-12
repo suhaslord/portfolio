@@ -59,7 +59,6 @@
     else target.scrollIntoView({behavior});
   }
 
-  const gallery=()=>root.hasAttribute('data-gallery');
   function mount(scope){
     const controller=new AbortController(),disposers=[];
     const $=s=>scope.querySelector(s), $$=s=>[...scope.querySelectorAll(s)];
@@ -90,17 +89,32 @@
     let closeMenu=()=>{};
     const setup=()=>{
       const toggle=$('.menu-toggle'),menuTop=$('.menu-top'),panel=$('.menu-panel'),scrim=$('.menu-scrim'),curve=$('.menu-curve');
-      const background=$$('.site-header,#main,[data-footer-reveal],.site-footer,.layout-stage');
-      const stage=$('.layout-stage');
-      if(stage)stage.hidden=false;
-      $$('[data-layout-switch]').forEach(button=>on(button,'click',event=>{
-        if(changing||menuOpen)return;
-        if(button.classList.contains('layout-key')&&canMove()&&event.detail){
-          button.classList.add('is-clicked');
-          on(button,'animationend',()=>button.classList.remove('is-clicked'),{once:true});
+      const background=$$('.site-header,#main,[data-footer-reveal],.site-footer');
+      const key=$('.theme-key');
+      const themeColor=document.querySelector('meta[name="theme-color"]');
+      const reflectTheme=()=>{
+        const eclipse=root.dataset.theme==='eclipse';
+        key.setAttribute('aria-pressed',String(eclipse));
+        key.title=eclipse?'Switch to Classic':'Switch to Eclipse';
+        themeColor.content=eclipse?'#101421':scope.dataset.themeColor;
+      };
+      key.hidden=false;
+      reflectTheme();
+      on(key,'click',event=>{
+        if(changing)return;
+        const eclipse=root.dataset.theme!=='eclipse';
+        if(eclipse)root.dataset.theme='eclipse';
+        else delete root.dataset.theme;
+        try{localStorage.setItem('portfolio:theme',eclipse?'eclipse':'classic');}catch{}
+        reflectTheme();
+        if(canMove()&&event.detail){
+          key.querySelector('.key-cap').animate([
+            {transform:'translateY(11%)'},
+            {transform:'translateY(-2%)',offset:.65},
+            {transform:'translateY(0)'}
+          ],{duration:300,easing:'cubic-bezier(.2,.75,.4,1)'});
         }
-        switchLayout(scope,event.detail===0);
-      }));
+      });
       let menuOpen=false,menuMotion,returnFocus;
       const menuLinks=panel?.querySelectorAll('nav a');
       // Cubic-bezier(.7,0,.2,1), sampled in time rather than curve parameter.
@@ -173,18 +187,14 @@
           onUpdate:()=>crawl.updatePlaybackRate(rate.value)});
         on(window,'scroll',()=>{
           const dy=scrollY-lastY;lastY=scrollY;
-          if(!visible||gallery()||!dy||direction===Math.sign(dy))return;
+          if(!visible||!dy||direction===Math.sign(dy))return;
           direction=Math.sign(dy);
           follow(direction);
         },{passive:true});
-        const updateCrawl=()=>{
-          if(visible&&!gallery())crawl.play();else crawl.pause();
-        };
         const observer=new IntersectionObserver(([entry])=>{
           visible=entry.isIntersecting;
-          updateCrawl();
+          if(visible)crawl.play();else crawl.pause();
         });
-        on(scope,'layoutchange',updateCrawl);
         observer.observe(hero);
         cleanup(()=>{observer.disconnect();follow.tween.kill();crawl.cancel();});
       }
@@ -218,7 +228,7 @@
       }else $$('.reveal').forEach(el=>el.classList.add('is-visible'));
 
       window.mountPortfolioFlow?.({scope,gsap,ST,reduce,fine,on,cleanup});
-      window.PortfolioMotion?.mount({scope,gsap,ST,reduce,fine,on,cleanup,canPreview:()=>!changing&&!(hero&&gallery())});
+      window.PortfolioMotion?.mount({scope,gsap,ST,reduce,fine,on,cleanup,canPreview:()=>!changing});
       window.mountPortfolioPage?.({scope,gsap,ST,reduce,fine,on,cleanup});
     };
     let context;
@@ -244,7 +254,7 @@
       timeline.call(()=>{clearTimeout(timeout);resolve();},null,seconds);
     });
   }
-  function reveal(scope,{instant=false,first=false,layout=false}={}){
+  function reveal(scope,{instant=false,first=false}={}){
     entering?.kill();
     root.classList.remove('opening');
     if(!canMove()||instant||!curtain){
@@ -253,78 +263,39 @@
     }
     const home=scope.dataset.barbaNamespace==='home';
     const welcome=first&&home;
-    const exit=layout ? .23 : welcome ? 2.36 : .68;
-    const duration=layout ? .48 : welcome ? .65 : .7;
+    const exit=welcome?2.36:.68;
+    const duration=welcome ? .65 : .7;
     const finish=exit+duration;
     entering=gsap.timeline();
     gsap.set(curtain,{y:0,yPercent:0,visibility:'visible'});
     gsap.set(topCurve,{scaleY:0});
     gsap.set(bottomCurve,{scaleY:1});
     label.lang='en';
-    label.textContent=layout?(gallery()?'Gallery':'Classic'):welcome?'Hello':scope.dataset.pageTitle;
+    label.textContent=welcome?'Hello':scope.dataset.pageTitle;
     if(welcome){
       const greetings=[['Bonjour','fr'],['स्वागत है','hi'],['Ciao','it'],['Olá','pt'],['こんにちは','ja'],['Hallå','sv'],['Guten Tag','de'],['Hallo','nl']];
       greetings.forEach(([text,lang],index)=>{
         entering.call(()=>{label.lang=lang;label.textContent=text;},null,1+index*.15);
       });
     }
-    entering.fromTo(label,{opacity:0,y:welcome||layout?0:50},{opacity:1,y:0,duration:layout ? .16 : .65,ease:'power2.out'},welcome ? .43 : 0)
-      .to(label,{opacity:0,duration:layout ? .23 : welcome ? .32 : .6,ease:'none'},welcome?exit+.08:exit-.05)
+    entering.fromTo(label,{opacity:0,y:welcome?0:50},{opacity:1,y:0,duration:.65,ease:'power2.out'},welcome ? .43 : 0)
+      .to(label,{opacity:0,duration:welcome ? .32 : .6,ease:'none'},welcome?exit+.08:exit-.05)
       .to(curtain,{yPercent:-100,duration,ease:'power2.inOut'},exit)
       .to(bottomCurve,{scaleY:0,duration:.48,ease:'power2.inOut',onComplete:()=>gsap.set(curtain,{visibility:'hidden'})},finish-.36);
 
     const lift=(selector,at)=>{
       const nodes=scope.querySelectorAll(selector);
-      if(nodes.length)entering.from(nodes,{y:layout?'+=18vh':'+=50vh',duration:layout ? .85 : 1.46,ease:'expo.out',clearProps:'transform'},at);
+      if(nodes.length)entering.from(nodes,{y:'+=50vh',duration:1.46,ease:'expo.out',clearProps:'transform'},at);
     };
     if(home){
       lift('.hero-portrait-motion',exit+.08);
       lift('.hero-role,.location',exit+.27);
-      lift(gallery()?'.gallery-name':'.name-marquee',exit+.34);
+      lift('.name-marquee',exit+.34);
     }else{
       lift('.page-hero,.contact-heading,.contact-layout,.resume-intro,.resume-grid,.work-browser,.about-intro,.case-primary',exit+.11);
     }
     return waitForCurtain(entering,finish+.12);
   }
-  function coverPage(duration){
-    gsap.set(curtain,{y:0,yPercent:100,visibility:'visible'});
-    gsap.set(label,{opacity:0});
-    gsap.set(topCurve,{scaleY:0});
-    const cover=gsap.timeline()
-      .to(curtain,{yPercent:0,duration,ease:t=>t**3.5},0)
-      .to(topCurve,{scaleY:1,duration:duration*.8,ease:'power3.in'},0);
-    return waitForCurtain(cover,duration);
-  }
-
-  async function switchLayout(scope,keyboard){
-    const instant=keyboard||!canMove()||!curtain;
-    changing=true;
-    entering?.progress(1);
-    interruptWheel();
-    wheel?.stop();
-    root.classList.add('is-transitioning');
-    try{
-      if(!instant)await coverPage(.33);
-      if(!scope.isConnected)return;
-      root.toggleAttribute('data-gallery');
-      if(location.hash==='#layout')history.replaceState(history.state,'',location.pathname+location.search);
-      try{sessionStorage.setItem('portfolio:layout',gallery()?'gallery':'classic');}catch{}
-      root.classList.remove('has-scrolled');
-      scope.dispatchEvent(new Event('layoutchange'));
-      moveScroll(0);
-      ST?.refresh();
-      await reveal(scope,{instant,layout:true});
-      const main=scope.querySelector('main');
-      main.setAttribute('tabindex','-1');
-      main.focus({preventScroll:true});
-      document.querySelector('[data-page-announcement]').textContent=gallery()?'Gallery layout':'Classic layout';
-    }finally{
-      wheel?.start();
-      root.classList.remove('is-transitioning');
-      changing=false;
-    }
-  }
-
   function syncDocument(next){
     const parsed=new DOMParser().parseFromString(next.html,'text/html');document.body.className=next.container.dataset.bodyClass;document.body.dataset.pageTitle=next.container.dataset.pageTitle;document.title=parsed.title;
     for(const selector of ['meta[name="description"]','meta[name="theme-color"]','meta[property="og:title"]','meta[property="og:description"]','meta[property="og:url"]','link[rel="canonical"]']){
@@ -370,7 +341,13 @@
       transitionURL=requestedURL;requestedURL=null;
       changing=true;wheel?.stop();root.classList.add('is-transitioning');entering?.progress(1);
       if(canMove()&&!keyboardRoute&&curtain){
-        await coverPage(.5);
+        gsap.set(curtain,{y:0,yPercent:100,visibility:'visible'});
+        gsap.set(label,{opacity:0});
+        gsap.set(topCurve,{scaleY:0});
+        const cover=gsap.timeline()
+          .to(curtain,{yPercent:0,duration:.5,ease:t=>t**3.5},0)
+          .to(topCurve,{scaleY:1,duration:.4,ease:'power3.in'},0);
+        await waitForCurtain(cover,.5);
       }
       page.closeMenu({instant:true,restoreFocus:false});
       page.destroy();data.current.container.remove();
