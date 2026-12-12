@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<g stroke-linejoin="miter" transform="rotate(-3 60 60)"><path d="M16 22L67 6L101 19L111 60L57 81L7 63Z" fill="#dfd0b4" stroke="#231e18" stroke-width="1.4"/>
+<path d="M7 63L16 22L56 37L57 81Z" fill="#a6987e" stroke="#231e18" stroke-width="1.4"/>
+<path d="M16 22L67 6L101 19L56 37Z" fill="#fffff1" stroke="#231e18" stroke-width="1.4"/>
+<text x="59" y="31" text-anchor="middle" fill="#922912" font-family="Georgia,serif" font-weight="bold" font-size="38" transform="translate(2 9) skewX(-15) scale(1 .62)">S</text><path d="M63 44L98 31M64 48L99 35M65 52L100 39M66 56L91 47" fill="none" stroke="#922912" stroke-width="1"/>
+</g>
+</svg>

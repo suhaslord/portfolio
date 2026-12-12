@@ -32,20 +32,25 @@ window.mountPortfolioPage=({scope,gsap,ST,reduce,fine,on,cleanup})=>{
     const collection=browser.querySelector('.project-collection'),items=[...collection.querySelectorAll('.work-item')];
     const filters=$$('[data-work-filter]'),views=$$('[data-work-view]'),status=browser.querySelector('[data-work-status]');
     let filter='all',view='list',change;
-    try{view=sessionStorage.getItem('portfolio:work-view')||'list';}catch{}
-    const commit=()=>{
+    const viewKey=()=>'portfolio:work-view'+(document.documentElement.dataset.theme||'');
+    const restoreView=()=>{
+      view=['pixel','notebook','studio'].includes(document.documentElement.dataset.theme)?'grid':'list';
+      try{view=sessionStorage.getItem(viewKey())||view;}catch{}
+    };
+    restoreView();
+    const commit=(refresh=true)=>{
       browser.classList.toggle('is-grid',mobile.matches||view==='grid');let count=0;
       items.forEach(item=>{item.hidden=filter!=='all'&&item.dataset.groups!==filter;if(!item.hidden)count++;});
       status.textContent=`${count} ${count===1?'case study':'case studies'}`;
       views.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.workView===(mobile.matches?'grid':view))));
-      ST?.refresh();
+      if(refresh)ST?.refresh();
     };
-    const update=(motion=true,switchView=false)=>{
+    const update=(motion=true,switchView=false,refresh=true)=>{
       window.dispatchEvent(new Event('work:change'));
       filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.workFilter===filter)));
       change?.kill();
       if(gsap)gsap.set(browser,{clearProps:'transform,opacity'});
-      if(!canMove()||!motion||!switchView){commit();return;}
+      if(!canMove()||!motion||!switchView){commit(refresh);return;}
       views.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.workView===view)));
       change=gsap.timeline()
         .to(browser,{opacity:0,duration:.26,ease:'power1.out'})
@@ -55,8 +60,9 @@ window.mountPortfolioPage=({scope,gsap,ST,reduce,fine,on,cleanup})=>{
         .to(browser,{opacity:1,duration:.31,ease:'power1.in',clearProps:'opacity'},.65);
     };
     filters.forEach(button=>on(button,'click',event=>{if(filter===button.dataset.workFilter)return;filter=button.dataset.workFilter;update(event.detail!==0);}));
-    views.forEach(button=>on(button,'click',event=>{if(view===button.dataset.workView)return;view=button.dataset.workView;try{sessionStorage.setItem('portfolio:work-view',view);}catch{}update(event.detail!==0,true);}));
+    views.forEach(button=>on(button,'click',event=>{if(view===button.dataset.workView)return;view=button.dataset.workView;try{sessionStorage.setItem(viewKey(),view);}catch{}update(event.detail!==0,true);}));
     on(mobile,'change',()=>update(false));
+    on(scope,'themechange',()=>{restoreView();update(false,false,false);});
     cleanup(()=>{
       change?.kill();
       if(gsap)gsap.set(browser,{clearProps:'transform,opacity'});

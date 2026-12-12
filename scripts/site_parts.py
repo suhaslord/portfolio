@@ -59,7 +59,7 @@ def transition(label='Hello'):
     return f'<div class="page-transition" aria-hidden="true"><div class="transition-curve transition-curve-top"></div><span class="transition-label" lang="en">{E(label)}</span><div class="transition-curve transition-curve-bottom"></div></div><p class="sr-only" aria-live="polite" data-page-announcement></p>'
 
 
-THEMES = ('classic', 'eclipse', 'aurora', 'afterglow', 'canopy', 'abyss')
+THEMES = ('classic', 'pixel', 'press', 'signal', 'notebook', 'studio')
 
 
 def theme_key(prefix):
@@ -87,7 +87,7 @@ def portrait(prefix='', alt='', eager=False):
 
 
 def footer(prefix=''):
-    return f'''<section class="contact-section" id="contact" aria-labelledby="contact-title" data-footer-reveal><div class="contact-curve" aria-hidden="true"></div><div class="footer-content"><div class="contact-inner wrap"><h2 class="contact-title" id="contact-title"><span><span class="contact-avatar" aria-hidden="true">{portrait(prefix)}</span>Let’s work</span><span>together.</span></h2>{arrow('down-left', 'contact-arrow')}<div class="contact-line"><div class="contact-cta-wrap"><a class="circle-button liquid magnetic" href="{prefix}contact.html" data-transition-title="Contact" data-magnet=".45">{fill('Get in touch')}</a></div><div class="contact-details">{pill('mailto:' + EMAIL, EMAIL)}{pill(GITHUB, 'GitHub ↗', 'target="_blank" rel="noopener noreferrer"')}</div></div></div>{bottom(prefix)}</div></section>'''
+    return f'''<section class="contact-section" id="contact" aria-labelledby="contact-title" data-footer-reveal><div class="contact-curve" aria-hidden="true"></div><div class="footer-content"><div class="contact-inner wrap"><h2 class="contact-title" id="contact-title"><span><span class="contact-avatar" aria-hidden="true">{portrait(prefix)}</span>Let’s work</span> <span>together.</span></h2>{arrow('down-left', 'contact-arrow')}<div class="contact-line"><div class="contact-cta-wrap"><a class="circle-button liquid magnetic" href="{prefix}contact.html" data-transition-title="Contact" data-magnet=".45">{fill('Get in touch')}</a></div><div class="contact-details">{pill('mailto:' + EMAIL, EMAIL)}{pill(GITHUB, 'GitHub ↗', 'target="_blank" rel="noopener noreferrer"')}</div></div></div>{bottom(prefix)}</div></section>'''
 
 
 def preview_source(project):

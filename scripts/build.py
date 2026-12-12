@@ -64,6 +64,8 @@ def home():
         thumb = parts.thumb(p) if p.get('image') else ''
         rows.append(f'''<a class="work-row" href="work/{p['slug']}.html" data-transition-title="{E(p['name'])}"{preview}><span class="work-index" aria-hidden="true">{i + 1:02d}</span>{thumb}<h3>{E(p['name'])}</h3><p>{E(p['type'])}</p><span class="work-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" stroke-width="1.25"/></svg></span></a>''')
     body = (ROOT / 'templates/home.html').read_text(encoding="utf-8").replace('{{globe}}', parts.globe()).replace('{{work_rows}}', '\n'.join(rows)).replace('{{work_count}}', str(len(DATA['projects']))).replace('{{evidence_gallery}}', parts.gallery(DATA['projects'])).replace('{{recognition}}', parts.home_recognition(True))
+    links = ''.join(f'<a href="work/{p["slug"]}.html" data-transition-title="{E(p["name"])}">{E(p["name"])}</a>' for p in selected[:3])
+    body = body.replace('{{hero_links}}', links)
     updates = parts.recent_work(DATA['projects'], DATA['featured_updates'])
     body = body.replace('{{recent_work}}', updates)
     body += parts.previews(selected) + '<div class="cursor-badge" aria-hidden="true">View</div>'

@@ -1,6 +1,10 @@
 # Portfolio themes
 
-The Shift key uses two transparent WebP renders per theme, made in Blender. The cap moves separately from the socket. Classic uses `cap.webp` and `switch.webp`. Other key filenames start with the theme name. The eclipse and stars are original SVG artwork.
+The Classic key has two transparent Blender renders in `cap.webp` and `switch.webp`. Pixel, Press, Signal, Notebook and Studio each have a pair of SVGs with the same two independently movable layers. Pixel adds a drawn portrait and landscape, Signal uses a wireframe torus knot and Notebook adds a satellite sketch. The markup and labels are separate from the artwork.
+
+## Retired scenery
+
+The old landscape themes and matching keycaps below are no longer loaded.
 
 The four scenic backgrounds below were made using the built-in OpenAI image generation tool and encoded as WebP at 1672 × 941. They are decorative illustrations. All website labels and the portrait are separate elements.
 

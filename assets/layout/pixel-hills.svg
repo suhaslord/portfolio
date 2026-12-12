@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100" shape-rendering="crispEdges">
+ <defs>
+  <path id="cloud" d="M0 15V12H4V8H11V4H15V0H27V3H31V6H36V10H42V13H46V15Z" fill="#fffff1"/>
+  <g id="tree">
+   <path fill="#28715d" d="M0 42V22H4V13H8V4H12V0H18V4H22V10H26V21H30V42Z"/>
+   <path fill="#72bf54" d="M2 39V23H6V14H10V6H14V2H17V6H21V11H23V28H20V13H17V7H13V16H10V30H7V39Z"/>
+  </g>
+ </defs>
+ <use href="#cloud" x="26" y="14"/><use href="#cloud" x="231" y="8"/><use href="#cloud" x="115" y="35"/>
+ <path fill="#589cb0" d="M0 100V60H12V55H24V52H34V47H46V42H63V46H75V53H85V59H98V63H115V70H166V63H188V54H201V50H221V53H238V61H255V58H274V51H284V44H302V37H320V100Z"/>
+ <path fill="#468b74" d="M0 100V52H16V60H33V65H68V59H86V55H106V61H122V67H145V65H171V73H183V67H209V63H232V70H255V63H286V52H307V46H320V100Z"/>
+ <use href="#tree" x="-12" y="40"/><use href="#tree" x="8" y="51"/><use href="#tree" x="266" y="51"/><use href="#tree" x="289" y="32"/><use href="#tree" x="305" y="44"/>
+ <path fill="#8bcb51" d="M0 100V72H27V76H70V79H104V83H150V87H204V79H230V75H270V72H303V68H320V100Z"/>
+ <path fill="#398749" d="M0 100V86H32V90H75V94H203V91H248V85H290V78H320V100Z"/>
+ <path stroke="#c3e664" stroke-width="2" d="M0 73h27m0 4h43m0 3h33m128-4h39m0-3h33m0-4h17"/>
+ <path stroke="#ffedab" stroke-width="2" d="M28 83h2m28 3h2m33 2h2m155-7h2m28-4h2m28-3h2"/>
+</svg>

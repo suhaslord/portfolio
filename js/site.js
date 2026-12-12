@@ -65,11 +65,10 @@
     const label=key.querySelector('.key-label'),steps=key.querySelector('.key-steps').children;
     const [socket,cap]=key.querySelectorAll('img');
     const color=document.querySelector('meta[name="theme-color"]');
-    const hero=scope.querySelector('.hero');
     let index=Math.max(0,names.indexOf(root.dataset.theme));
-    let press,previous;
+    let press,arrival,detail,refreshFrame;
     const title=name=>name[0].toUpperCase()+name.slice(1);
-    const assets=name=>key.dataset.assets+(name==='classic'?'':name+'-');
+    const asset=(name,part)=>key.dataset.assets+(name==='classic'?part+'.webp':name+'-'+part+'.svg');
 
     function reflect(){
       const name=names[index],next=title(names[(index+1)%names.length]);
@@ -78,8 +77,8 @@
       key.title=current+' · Click for '+next+' · Shift-click to go back';
       label.textContent=index?title(name):'Shift theme';
       Array.from(steps).forEach((mark,i)=>mark.classList.toggle('active',index===i));
-      socket.src=assets(name)+'switch.webp';
-      cap.src=assets(name)+'cap.webp';
+      socket.src=asset(name,'switch');
+      cap.src=asset(name,'cap');
       color.content=index?getComputedStyle(root).getPropertyValue('--paper').trim():scope.dataset.themeColor;
     }
 
@@ -87,8 +86,13 @@
     function prepare(direction=1){
       if(navigator.connection?.saveData)return;
       const name=names[(index+direction+names.length)%names.length];
-      const files=[assets(name)+'switch.webp',assets(name)+'cap.webp'];
-      if(name!=='classic'&&name!=='eclipse')files.push(key.dataset.assets+name+'.webp');
+      const files=[asset(name,'switch'),asset(name,'cap')];
+      const fonts={pixel:['Pixel','Plex'],press:['Press'],signal:['Space','Plex'],notebook:['Note'],studio:['Studio','Space']};
+      for(const family of fonts[name]||[])document.fonts?.load('16px '+family).catch(()=>{});
+      if(scope.querySelector('.hero')){
+        const artwork={pixel:['avatar','pixel-hills'],signal:['orbit'],notebook:['satellite']};
+        for(const file of artwork[name]||[])files.push(key.dataset.assets+file+'.svg');
+      }
       for(const src of files){
         const image=new Image();
         image.fetchPriority='low';
@@ -99,7 +103,7 @@
 
     function cycle(direction,animate){
       if(changing)return;
-      previous?.remove();
+      arrival?.cancel();detail?.cancel();
       press?.cancel();
       if(animate&&canMove()){
         press=cap.animate([
@@ -107,33 +111,47 @@
           {transform:'translateY(-3%)',offset:.55},
           {transform:'translateY(0)'}
         ],{duration:195,easing:'cubic-bezier(.22,.75,.28,1)'});
-        // Fade only the outgoing scenery. The portrait and marquee keep their clocks.
-        const surface=hero||scope;
-        const layer=document.createElement('div');
-        layer.className='theme-outgoing';
-        layer.style.background=getComputedStyle(surface,hero?'::after':'::before').background;
-        surface.prepend(layer);
-        previous=layer;
-        layer.animate([{opacity:1,transform:'none'},{opacity:0,transform:hero?'scale(1.04)':'none'}],
-          {duration:260,easing:'cubic-bezier(.33,0,.18,1)',fill:'forwards'}).onfinish=()=>layer.remove();
       }
       index=(index+direction+names.length)%names.length;
       if(index)root.dataset.theme=names[index];else delete root.dataset.theme;
       try{localStorage.setItem('portfolio:theme',names[index]);}catch{}
       reflect();
+      scope.dispatchEvent(new Event('themechange'));
+      if(animate&&canMove()){
+        const target=scope.querySelector(index?'h1':'.name-marquee,h1:not(.hero-title)');
+        if(target){
+          const moves={pixel:'0 12px',press:'0 -10px',signal:'-14px 0',notebook:'0 16px',studio:'22px 0'};
+          arrival=target.animate([{translate:moves[names[index]]||'0 8px',opacity:.72},{translate:'0 0',opacity:1}],
+            {duration:index===1?165:245,easing:index===1?'steps(4,end)':'cubic-bezier(.16,1,.3,1)'});
+        }
+        const art=scope.querySelector('.hero-portrait');
+        if(art&&index){
+          const pose={pixel:'scale(.92)',press:'translateY(10px)',signal:'rotate(-14deg)',notebook:'rotate(5deg)',studio:'translateX(18px)'};
+          detail=art.animate([{transform:pose[names[index]],opacity:.7},{transform:'none',opacity:1}],
+            {duration:310,easing:'cubic-bezier(.18,.85,.25,1)'});
+        }
+      }
+      cancelAnimationFrame(refreshFrame);
+      refreshFrame=requestAnimationFrame(()=>{
+        ST?.refresh();
+        if(document.fonts?.status==='loading')document.fonts.ready.then(()=>{
+          if(scope.isConnected)ST?.refresh();
+        });
+      });
       prepare(direction);
     }
 
     reflect();
     key.hidden=false;
     on(key,'pointerenter',()=>prepare(),{once:true});
+    on(key,'focus',()=>{if(key.matches(':focus-visible'))prepare();},{once:true});
     on(key,'click',event=>cycle(event.shiftKey?-1:1,event.detail>0));
     on(key,'keydown',event=>{
       if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
       event.preventDefault();
       cycle(event.key==='ArrowLeft'?-1:1,false);
     });
-    cleanup(()=>{press?.cancel();previous?.remove();});
+    cleanup(()=>{press?.cancel();arrival?.cancel();detail?.cancel();cancelAnimationFrame(refreshFrame);});
   }
 
   function mount(scope){
@@ -240,13 +258,17 @@
           onUpdate:()=>crawl.updatePlaybackRate(rate.value)});
         on(window,'scroll',()=>{
           const dy=scrollY-lastY;lastY=scrollY;
-          if(!visible||!dy||direction===Math.sign(dy))return;
+          if(!visible||root.dataset.theme||!dy||direction===Math.sign(dy))return;
           direction=Math.sign(dy);
           follow(direction);
         },{passive:true});
+        const syncCrawl=()=>{
+          if(visible&&!root.dataset.theme)crawl.play();else crawl.pause();
+        };
+        on(scope,'themechange',syncCrawl);
         const observer=new IntersectionObserver(([entry])=>{
           visible=entry.isIntersecting;
-          if(visible)crawl.play();else crawl.pause();
+          syncCrawl();
         });
         observer.observe(hero);
         cleanup(()=>{observer.disconnect();follow.tween.kill();crawl.cancel();});
@@ -281,7 +303,7 @@
       }else $$('.reveal').forEach(el=>el.classList.add('is-visible'));
 
       window.mountPortfolioFlow?.({scope,gsap,ST,reduce,fine,on,cleanup});
-      window.PortfolioMotion?.mount({scope,gsap,ST,reduce,fine,on,cleanup,canPreview:()=>!changing});
+      window.PortfolioMotion?.mount({scope,gsap,ST,reduce,fine,on,cleanup,canPreview:()=>!changing&&!(hero&&root.dataset.theme)});
       window.mountPortfolioPage?.({scope,gsap,ST,reduce,fine,on,cleanup});
     };
     let context;
@@ -340,7 +362,9 @@
       const nodes=scope.querySelectorAll(selector);
       if(nodes.length)entering.from(nodes,{y:'+=50vh',duration:1.46,ease:'expo.out',clearProps:'transform'},at);
     };
-    if(home){
+    if(home&&root.dataset.theme){
+      lift('.hero-title,.hero-portrait',exit+.11);
+    }else if(home){
       lift('.hero-portrait-motion',exit+.08);
       lift('.hero-role,.location',exit+.27);
       lift('.name-marquee',exit+.34);
