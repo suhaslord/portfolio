@@ -514,6 +514,50 @@
       "visit_label": "See diagram"
     },
     {
+      "slug": "tomato-detection",
+      "name": "Tomato detection",
+      "short": "Tomato detection",
+      "type": "Computer vision",
+      "role": "Developer",
+      "intro": "I built a prototype to find tomatoes in drone photos and sort possible matches by color.",
+      "image": "assets/results/tomato-detection.svg",
+      "image_width": 1000,
+      "image_height": 650,
+      "alt": "Find possible tomatoes → Filter overlapping boxes → Review small image tiles",
+      "caption": "The last step still needs manual review.",
+      "sections": [
+        {
+          "title": "Small targets in a large field",
+          "paragraphs": [
+            "A tomato can be just 20 to 55 pixels wide in a 4,096-pixel-wide photo. I filtered candidate regions by shape and sampled the center of each region to classify it as red, yellow or green."
+          ]
+        },
+        {
+          "title": "Checking the labels",
+          "paragraphs": [
+            "I exported 3,366 candidate boxes across 14 photos in COCO format and prepared smaller tiles for YOLO. The boxes are automatic suggestions. I still need independent labels to measure how many tomatoes the pipeline missed or counted twice."
+          ]
+        }
+      ],
+      "facts": [
+        [
+          "Drone photos",
+          "14"
+        ],
+        [
+          "Image size",
+          "4,096 × 3,072"
+        ],
+        [
+          "Status",
+          "Unreviewed detections"
+        ]
+      ],
+      "links": [],
+      "group": "projects",
+      "visit_label": "See diagram"
+    },
+    {
       "slug": "horizon",
       "name": "Horizon",
       "type": "Lunar mission simulator",

@@ -270,6 +270,15 @@
             "I worked on keeping a Windows desktop panel responsive when a screen capture gets stuck."
           ],
           "url": "work/session-desk.html"
+        },
+        {
+          "name": "Tomato detection",
+          "role": "Computer vision prototype",
+          "date": "2026",
+          "points": [
+            "Generated candidate labels for tomatoes in 14 aerial images and prepared tiled inputs for manual review and YOLO training."
+          ],
+          "url": "work/tomato-detection.html"
         }
       ]
     },
