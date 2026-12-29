@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 650" width="1000" height="650">
+  <rect width="1000" height="650" fill="#dbeae2"/>
+  <g font-family="Arial, sans-serif" fill="#1c1d20">
+    <text x="74" y="100" font-size="27" letter-spacing="3">SESSION DESK</text>
+    <path d="M98 202V500" stroke="#1c1d20" stroke-width="2"/>
+    <g transform="translate(98 205)">
+      <circle r="28" fill="#1c1d20"/>
+      <text y="8" text-anchor="middle" font-size="22" fill="white">01</text>
+      <text x="65" y="10" font-size="44">Start a scan</text>
+      <text x="66" y="56" font-size="27">The panel requests one display.</text>
+    </g>
+    <g transform="translate(98 355)">
+      <circle r="28" fill="#1c1d20"/>
+      <text y="8" text-anchor="middle" font-size="22" fill="white">02</text>
+      <text x="65" y="10" font-size="44">Capture in a separate process</text>
+      <text x="66" y="56" font-size="27">The worker reads the screen.</text>
+    </g>
+    <g transform="translate(98 505)">
+      <circle r="28" fill="#1c1d20"/>
+      <text y="8" text-anchor="middle" font-size="22" fill="white">03</text>
+      <text x="65" y="10" font-size="44">Return the image or stop</text>
+      <text x="66" y="56" font-size="27">The panel can cancel a stalled capture.</text>
+    </g>
+  </g>
+</svg>

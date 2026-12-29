@@ -76,7 +76,7 @@
       "short": "Lunar navigation",
       "type": "Navigation research",
       "role": "Research with Professor Pablo Machuca and Jeremiah Symington",
-      "intro": "Studying what happens to lunar navigation estimates when measurements are farther apart.",
+      "intro": "How long can a spacecraft go between camera updates and still tell where it is above the Moon?",
       "image": "assets/results/lunar-filter.webp",
       "alt": "Synthetic lunar crater filter position and attitude error at five camera update intervals",
       "caption": "Synthetic crater-filter pilot. The curves show root-mean-square error across matched trial time points.",
@@ -105,6 +105,13 @@
           "paragraphs": [
             "I compared an extended Kalman filter (EKF), a predictive filter and weighted least squares using synthetic crater observations. Across 12 simulated trials, the EKF’s position RMSE was 1.22 km with camera updates every 30 seconds and 5.60 km with updates every 30 minutes.",
             "The EKF used an orbit model and known nominal camera pointing. The result describes this simulated setup. The filter comparison and camera cadence still need validation under broader conditions."
+          ]
+        },
+        {
+          "title": "Comparing the same observations",
+          "paragraphs": [
+            "I translated a weighted least squares (WLS) estimator into Python and ran it alongside the EKF using the same simulated crater observations. I used orbit data and crater statistics from the team’s model and compared position errors at matching times across 12 trials.",
+            "Camera pointing still matters. WLS kept the initial pointing error fixed while the EKF updated its estimate. That difference makes it hard to isolate how much of the position error comes from the choice of estimator."
           ]
         }
       ],
@@ -146,7 +153,7 @@
       "short": "Autonomous Vehicle Lab",
       "type": "Robotics",
       "role": "Contributor to the AVL autonomy simulation team",
-      "intro": "Helping the team compare its MARVIN rover simulation with physical tests.",
+      "intro": "I built a lap scorer to check how far the MARVIN rover actually drives on a simulated obstacle course.",
       "sections": [
         {
           "title": "My work",
@@ -163,9 +170,10 @@
           ]
         },
         {
-          "title": "Also at Cal Poly Pomona",
+          "title": "Scoring Track 3",
           "paragraphs": [
-            "Separately, I review research on AI for digital twins with Professor Tamer Omar, focusing on how the models are implemented and evaluated."
+            "The navigation software can finish a mission after skipping waypoints. I wrote a Python script that starts Gazebo and Nav2, runs the route and checks which of the 48 checkpoints the rover reaches.",
+            "In my local run, MARVIN reached six checkpoints before it stalled near the barrels. The scorer flagged the lap as incomplete and saved the navigation logs so I could trace where it stopped."
           ]
         }
       ],
@@ -258,7 +266,7 @@
       "short": "Open source",
       "type": "Spacecraft simulation",
       "role": "Open-source contributor",
-      "intro": "How closely can a simulation retrace the Voyager flybys? I compared both spacecraft’s paths in Elodin with NASA SPICE reference trajectories.",
+      "intro": "I reconstructed Voyager 1’s flight from Earth and checked its position at Jupiter and Saturn against NASA’s SPICE data.",
       "image": "assets/results/voyager-encounters.svg",
       "alt": "Fitted closest-approach errors against SPICE at Saturn were 6.8 km for Voyager 1 and 8.1 km for Voyager 2. Voyager 2 reached 2.5 km at Uranus and 0.8 km at Neptune.",
       "caption": "These runs used SPICE data to correct the trajectories. The errors measure how closely the simulation reproduced each encounter.",
@@ -267,6 +275,13 @@
           "title": "My contributions",
           "paragraphs": [
             "I added position and velocity error measurements, a heliocentric gravity model, DE440 gravity parameters and tests for the error calculations. I also split the example into two runnable chapters so readers can compare the models. All six changes merged."
+          ]
+        },
+        {
+          "title": "From Earth to Saturn",
+          "paragraphs": [
+            "Starting close to Jupiter makes it hard to tell how much error builds up on the way there. I started the simulation at Earth and compared two trajectory archives to identify small course corrections.",
+            "At the reference time of closest approach, my simulated Voyager 1 was 4.33 km from its reference position at Jupiter and 6.69 km away at Saturn. Those are position errors at a specific time, separate from the shorter flyby tests below."
           ]
         },
         {
@@ -288,6 +303,12 @@
           "paragraphs": [
             "Both saved runs completed 144 hourly steps. In this case, final position error against SPICE fell from 28.179 km in Chapter 1 to 0.840 km in Chapter 2.",
             "The comparison uses the physical completed-step times; the database timestamps were one hour early. These are results for one simulation case, not a claim of navigation-grade accuracy."
+          ]
+        },
+        {
+          "title": "New Horizons in Elodin",
+          "paragraphs": [
+            "I also built a replay in the Elodin editor to show where New Horizons aimed its LORRI camera. A yellow marker follows the camera’s pointing direction, and eight white markers show where it took photos."
           ]
         }
       ],
@@ -348,6 +369,131 @@
       "extra_width": 1800,
       "extra_height": 1050,
       "extra_alt": "Voyager 1 position error against SPICE over 144 hourly steps for two simulation chapters"
+    },
+    {
+      "slug": "6g",
+      "name": "6G visual sensing",
+      "short": "6G visual sensing",
+      "type": "Wireless research",
+      "role": "Student researcher",
+      "intro": "Can a camera warn a base station about a blocked signal early enough to change how it shares bandwidth?",
+      "image": "assets/results/6g.svg",
+      "image_width": 1000,
+      "image_height": 650,
+      "alt": "Spot an obstacle → Predict a signal drop → Adjust the schedule",
+      "caption": "The scheduling idea I investigated in the literature review.",
+      "sections": [
+        {
+          "title": "What I reviewed",
+          "paragraphs": [
+            "With Professor Tamer Omar at Cal Poly Pomona, I reviewed 12 articles and a supporting poster on visual sensing and wireless networks. I separated studies that recorded camera and radio data from those that tested how a scheduler would respond."
+          ]
+        },
+        {
+          "title": "Who benefits?",
+          "paragraphs": [
+            "A scheduler could serve a user just before a truck blocks their connection. That takes time away from someone else. I looked for studies that reported both the weakest user’s data rate and the average across the network.",
+            "The question I want to test is how much warning the scheduler needs once camera processing time and false alarms are included."
+          ]
+        }
+      ],
+      "facts": [
+        [
+          "Articles",
+          "12"
+        ],
+        [
+          "Supporting posters",
+          "1"
+        ],
+        [
+          "Stage",
+          "Literature review"
+        ]
+      ],
+      "links": [],
+      "group": "research",
+      "visit_label": "See diagram"
+    },
+    {
+      "slug": "sat-skill-studio",
+      "name": "SAT Skill Studio",
+      "short": "SAT Skill Studio",
+      "type": "Study software",
+      "role": "Developer",
+      "intro": "I built a study app that remembers which questions I solved on my own and which ones took a hint.",
+      "image": "assets/results/sat-skill-studio.svg",
+      "image_width": 1000,
+      "image_height": 650,
+      "alt": "Learn the method → Try a question → Review the attempt",
+      "caption": "The practice loop I use in my daily SAT lessons.",
+      "sections": [
+        {
+          "title": "Why I built it",
+          "paragraphs": [
+            "I could get a question right after a hint and still miss the same kind of problem the next day. I wanted my review list to keep track of that difference."
+          ]
+        },
+        {
+          "title": "The mistake notebook",
+          "paragraphs": [
+            "I added a notebook for missed questions and questions I solved with help. The app saves attempts in the browser so I can come back to the same problems and try them independently."
+          ]
+        }
+      ],
+      "facts": [
+        [
+          "Platform",
+          "Browser"
+        ],
+        [
+          "Storage",
+          "Local storage"
+        ]
+      ],
+      "links": [],
+      "group": "projects",
+      "visit_label": "See diagram"
+    },
+    {
+      "slug": "session-desk",
+      "name": "Session Desk",
+      "short": "Session Desk",
+      "type": "Windows software",
+      "role": "Developer",
+      "intro": "I worked on keeping a Windows desktop panel responsive when a screen capture gets stuck.",
+      "image": "assets/results/session-desk.svg",
+      "image_width": 1000,
+      "image_height": 650,
+      "alt": "Start a scan → Capture in a separate process → Return the image or stop",
+      "caption": "How I separated screen capture from the desktop interface.",
+      "sections": [
+        {
+          "title": "Tracking down a freeze",
+          "paragraphs": [
+            "When a scan stalled, clicking Stop could leave the panel stuck too. I moved the display capture into a short-lived Python process so the interface could stop waiting for the screen driver."
+          ]
+        },
+        {
+          "title": "What I tested",
+          "paragraphs": [
+            "I tested the panel controls separately. I still need to verify the whole interaction during a stalled scan, including scrolling and clicking Stop in the running Windows app."
+          ]
+        }
+      ],
+      "facts": [
+        [
+          "Platform",
+          "Windows"
+        ],
+        [
+          "Built with",
+          "Python and PyQt6"
+        ]
+      ],
+      "links": [],
+      "group": "projects",
+      "visit_label": "See diagram"
     },
     {
       "slug": "horizon",
@@ -869,7 +1015,7 @@
           "title": "What I checked",
           "paragraphs": [
             "The legacy path moved 29 users. A control that reset the healing state moved 28. That suggests a state issue worth investigating; it does not establish the cause or a completed fix.",
-            "Alongside the tests, I review work on network self-healing, O-RAN control, and digital twins with Professor Tamer Omar."
+            "I ran these tests as part of my work on network self-healing and digital twins with Professor Tamer Omar at Cal Poly Pomona."
           ]
         }
       ],
@@ -1115,10 +1261,10 @@
   ],
   "featured_updates": [
     "voyager",
-    "ucsc",
-    "horizon",
-    "robotics-tooling",
     "lunar-navigation",
-    "tennisrank"
+    "avl",
+    "6g",
+    "sat-skill-studio",
+    "session-desk"
   ]
 }
