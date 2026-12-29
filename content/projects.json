@@ -162,11 +162,10 @@
           ]
         },
         {
-          "title": "Rover and field data",
+          "title": "Rover simulation",
           "paragraphs": [
             "I fixed ROS 2 coordinate frame names to match the MARVIN interface and drafted a follow-up for the Gazebo Fortress command and raw-odometry loop.",
-            "I brought up the rover locally with ROS 2 Humble and Gazebo Fortress and checked that velocity commands produced wheel odometry. The physical test comparison is still in progress.",
-            "I also analyzed synchronization and frame statistics for RGB-D field recordings from a grape-harvester project and contributed to the team presentation."
+            "I brought up the rover locally with ROS 2 Humble and Gazebo Fortress and checked that velocity commands produced wheel odometry. The physical test comparison is still in progress."
           ]
         },
         {
@@ -174,6 +173,19 @@
           "paragraphs": [
             "The navigation software can finish a mission after skipping waypoints. I wrote a Python script that starts Gazebo and Nav2, runs the route and checks which of the 48 checkpoints the rover reaches.",
             "In my local run, MARVIN reached six checkpoints before it stalled near the barrels. The scorer flagged the lap as incomplete and saved the navigation logs so I could trace where it stopped."
+          ]
+        },
+        {
+          "title": "Mapping the drive system in KiCad",
+          "paragraphs": [
+            "I started with the commands MARVIN receives and traced how they reach the motors. I drew a drive schematic and a second sketch of the CAN bus connecting the two motor controllers. Both are drafts. The power connections and bus wiring still need to be checked against the rover."
+          ]
+        },
+        {
+          "title": "Grape-harvester camera audit",
+          "paragraphs": [
+            "For the grape-harvester team, I built a Python tool that reads ROS recordings one frame at a time, pairs color and depth frames by timestamp and checks how much of each depth image contains usable measurements.",
+            "On a short test clip, the tool matched all four color frames and flagged one extra depth frame. The median time difference was 0.337 milliseconds across the four pairs. I used the timing and depth statistics in our team presentation."
           ]
         }
       ],
@@ -278,6 +290,12 @@
           ]
         },
         {
+          "title": "Chapter 3: Jupiter’s four largest moons",
+          "paragraphs": [
+            "I ran all three chapters of the Elodin tutorial from February 22 to March 5, 1979, with the same settings. In Chapter 3, I modeled Jupiter, Io, Europa, Ganymede and Callisto separately. Voyager 1’s final position error dropped from about 43 km in Chapter 2 to 9 km in Chapter 3. The change is in draft PR #992."
+          ]
+        },
+        {
           "title": "From Earth to Saturn",
           "paragraphs": [
             "Starting close to Jupiter makes it hard to tell how much error builds up on the way there. I started the simulation at Earth and compared two trajectory archives to identify small course corrections.",
@@ -285,7 +303,7 @@
           ]
         },
         {
-          "title": "Jupiter flybys",
+          "title": "Earlier Jupiter flyby tests",
           "paragraphs": [
             "I started each probe’s simulation 1, 3, 5 and 8 days before its Jupiter flyby. I ran Elodin’s RK4 integrator without resets or fitted burns.",
             "Adding the four Galilean moons and Jupiter’s oblateness (J2) brought position error below 8 km at closest approach in all eight runs. Three days later, Voyager 2 was about 5,300 km off course."
@@ -322,8 +340,8 @@
           "Under 8 km in all 8 runs"
         ],
         [
-          "Jupiter benchmark",
-          "Draft PR #992"
+          "Chapter 3",
+          "Four Galilean moons"
         ]
       ],
       "links": [
@@ -332,7 +350,7 @@
           "url": "https://github.com/elodin-sys/elodin/pull/1055"
         },
         {
-          "label": "Jupiter flyby validation (draft)",
+          "label": "Voyager Chapter 3 (draft)",
           "url": "https://github.com/elodin-sys/elodin/pull/992"
         },
         {
@@ -828,7 +846,7 @@
         {
           "title": "PLC tank control",
           "paragraphs": [
-            "I wrote a Structured Text reference for a simulated tank, including level-sensor scaling, hysteresis and fault latches. The saved regression run passed nine tests. The reference was tested in simulation only."
+            "I wrote a Structured Text reference for a simulated tank, including level-sensor scaling, hysteresis and fault latches. The saved regression run passed nine tests. I also wrote a test procedure for the Logix Echo emulator. The nine results came from the software simulation."
           ]
         },
         {

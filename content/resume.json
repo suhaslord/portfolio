@@ -55,8 +55,9 @@
           "points": [
             "Contribute to the MARVIN rover's ROS 2/Gazebo simulation and preparation for comparisons with physical tests.",
             "Merged a coordinate-frame interface correction in the team's simulation repository.",
-            "Analyzed RGB-D timing and frame statistics for the grape-harvester team presentation.",
-            "Built a ROS 2 and Gazebo lap scorer that checks actual rover progress against 48 checkpoints."
+            "Built a Python tool to pair color and depth frames in ROS recordings and check depth quality for the grape-harvester team.",
+            "Built a ROS 2 and Gazebo lap scorer that checks actual rover progress against 48 checkpoints.",
+            "Drafted drive and CAN bus schematics in KiCad for review against the physical rover."
           ],
           "url": "work/avl.html"
         },
@@ -150,7 +151,7 @@
           "points": [
             "Merged trajectory-error telemetry and a heliocentric relative gravity correction.",
             "Compared two completed 144-step simulations against SPICE. Final position error in this case decreased from 28.179 km to 0.840 km.",
-            "In draft Jupiter flyby validation, moons and J2 reduced both probes’ closest-approach errors to under 8 km in Elodin RK4 across eight runs.",
+            "In draft Chapter 3, modeling Jupiter’s four largest moons separately reduced Voyager 1’s final position error from about 43 km to 9 km over the same 11 days.",
             "Reconstructed Voyager 1’s flight from Earth with position errors of 4.33 km at Jupiter and 6.69 km at Saturn at the reference flyby times.",
             "Built an Elodin replay of New Horizons camera pointing and eight exposures."
           ],
